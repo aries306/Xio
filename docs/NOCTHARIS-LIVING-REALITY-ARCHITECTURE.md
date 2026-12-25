@@ -1,6 +1,6 @@
 # NOCTHARIS / ELDRAVEN — Living Reality Architecture
 
-## Foundational identity
+## Category\n\n- **AEVIONT** — the category for this new kind of living intelligent reality.\n\n## Foundational identity
 
 - **NOCTHARIS** — master brand and identity.
 - **ELDRAVEN** — the living reality people enter, explore, experience, and shape. It is not to be described as an environment, ecosystem, or domain.
