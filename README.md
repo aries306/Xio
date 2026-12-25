@@ -1,6 +1,6 @@
 # NOCTHARIS — ELDRAVEN Living Reality
 
-**A living intelligent reality.** NOCTHARIS is the master identity. ELDRAVEN is the reality people enter, explore, and shape. AETHREN is its foundational intelligence. The conversational presence is distinct from AETHREN and can be personally named through discovery.
+**AEVIONT** is the category: a new kind of living intelligent reality. **NOCTHARIS** is the master identity. ELDRAVEN is the reality people enter, explore, and shape. AETHREN is its foundational intelligence. The conversational presence is distinct from AETHREN and can be personally named through discovery.
 
 This repository contains the current web implementation and its evolving reality architecture. Deployment readiness must be verified separately.
 
