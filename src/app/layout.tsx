@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Exelta — Zioren Intelligence",
-  description: "Exelta is a living intelligence environment powered by Zioren and contextual memory.",
+  title: "NOCTHARIS — ELDRAVEN",
+  description: "Enter ELDRAVEN, a living reality shaped through discovery, with AETHREN as its foundational intelligence.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
