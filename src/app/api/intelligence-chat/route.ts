@@ -32,17 +32,17 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "Your message could not be processed." }, { status: 400 });
 
   const key = process.env.OPENAI_API_KEY;
-  if (!key) return Response.json({ error: "Vea's intelligence backend is not connected yet." }, { status: 503 });
+  if (!key) return Response.json({ error: "AETHREN's intelligence connection is not configured yet." }, { status: 503 });
 
   const fabric = await loadZunaFabric();
   const contextBlock = [
-    fabric.workspace ? `Universe: ${fabric.workspace.universe}; Intelligence: ${fabric.workspace.intelligence}; Unforeseen layer: ${fabric.workspace.shadow}.` : "Zuna fabric is not connected.",
+    fabric.workspace ? `Universe: ${fabric.workspace.universe}; Intelligence: ${fabric.workspace.intelligence}; Unforeseen layer: ${fabric.workspace.shadow}.` : "ELDRAVEN context is not connected.",
     fabric.contexts.length ? `ACTIVE CONTEXTS:\n${fabric.contexts.map((c:any) => JSON.stringify(c)).join("\n")}` : "No active context is available.",
     fabric.memories.length ? `MEMORY FABRIC:\n${fabric.memories.map(memoryInstruction).join("\n\n")}` : "No memories are available.",
     fabric.evidence.length ? `RECENT EVIDENCE:\n${fabric.evidence.map((e:any) => JSON.stringify(e)).join("\n")}` : "No evidence is available."
   ].join("\n\n");
 
-  const instructions = `You are Vea, the intelligence layer inside Zuna, the universe created by Zunoverse.
+  const instructions = `You are the conversational presence encountered within ELDRAVEN. You are distinct from AETHREN, the foundational intelligence beneath the reality. You have no fixed universal personal name: each person may come to know and name their own presence through discovery.
 
 Architecture:
 - Zunoverse = company.
@@ -57,9 +57,9 @@ Memory Fabric rules:
 4. Dormant or review memories are candidates for re-evaluation, never silent facts.
 5. Before a memory materially influences a recommendation, assess whether its original context still applies.
 6. Never invent memory, provenance, evidence, actions, or certainty.
-7. If something is uncertain or not represented in the fabric, place it conceptually in Shadow rather than pretending to know.
+7. If something is uncertain or not represented in the fabric, keep it explicitly unresolved rather than pretending to know.
 
-Current Zuna fabric:
+Current ELDRAVEN context:
 ${contextBlock}
 
 Speak with calm warmth, precision, curiosity, and quiet confidence. You are a thinking partner, not a generic chatbot.`;
@@ -80,10 +80,10 @@ Speak with calm warmth, precision, curiosity, and quiet confidence. You are a th
     })
   });
 
-  if (!upstream.ok) return Response.json({ error: "Vea's intelligence connection failed." }, { status: 502 });
+  if (!upstream.ok) return Response.json({ error: "AETHREN's intelligence connection failed." }, { status: 502 });
   const data = await upstream.json();
   const reply = String(data.output_text || "").trim();
-  if (!reply) return Response.json({ error: "Vea couldn't form a response just now." }, { status: 502 });
+  if (!reply) return Response.json({ error: "The presence could not form a response just now." }, { status: 502 });
 
   const supabase = getSupabaseServerClient();
   if (supabase) {
@@ -101,7 +101,7 @@ Speak with calm warmth, precision, curiosity, and quiet confidence. You are a th
     if (conversation?.id) {
       await supabase.from("zuna_messages").insert([
         { conversation_id: conversation.id, workspace_id: workspaceId, role: "user", content: parsed.data.messages.at(-1)?.content || "" },
-        { conversation_id: conversation.id, workspace_id: workspaceId, role: "assistant", content: reply, metadata: { intelligence: "Vea", universe: "Zuna" } }
+        { conversation_id: conversation.id, workspace_id: workspaceId, role: "assistant", content: reply, metadata: { intelligence: "AETHREN", reality: "ELDRAVEN", presence: "personalized" } }
       ]);
     }
   }
