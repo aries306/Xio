@@ -36,7 +36,7 @@ export async function POST(request: Request) {
 
   const fabric = await loadZunaFabric();
   const contextBlock = [
-    fabric.workspace ? `Universe: ${fabric.workspace.universe}; Intelligence: ${fabric.workspace.intelligence}; Unforeseen layer: ${fabric.workspace.shadow}.` : "ELDRAVEN context is not connected.",
+    fabric.workspace ? "Reality: ELDRAVEN; foundational intelligence: AETHREN." : "ELDRAVEN context is not connected.",
     fabric.contexts.length ? `ACTIVE CONTEXTS:\n${fabric.contexts.map((c:any) => JSON.stringify(c)).join("\n")}` : "No active context is available.",
     fabric.memories.length ? `MEMORY FABRIC:\n${fabric.memories.map(memoryInstruction).join("\n\n")}` : "No memories are available.",
     fabric.evidence.length ? `RECENT EVIDENCE:\n${fabric.evidence.map((e:any) => JSON.stringify(e)).join("\n")}` : "No evidence is available."
