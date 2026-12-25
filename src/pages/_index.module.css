@@ -13,3 +13,43 @@
 @media (max-width:1000px) { .topNav { gap: 18px; }.privatePill { display: none; }.hero { padding-left: 6vw; padding-right: 6vw; gap: 2vw; }.chatLayout { grid-template-columns: 250px minmax(0,1fr); }.chatAside { padding-left: 17px; padding-right: 17px; }.experience,.principles { padding-left: 6vw; padding-right: 6vw; } }
 @media (max-width:760px) { .topbar { height: 70px; padding: 0 20px; }.topNav { display: none; }.topActions { margin-left: auto; }.topCta { display: none !important; }.hero { display: flex; flex-direction: column; align-items: stretch; padding: 64px 22px 70px; gap: 20px; }.heroCopy { padding-bottom: 0; }.hero h1 { font-size: clamp(43px,11vw,63px); }.heroLead { font-size: 13px; }.heroFootnote { margin-top: 34px; }.heroVisual { height: 350px; min-height: 0; margin: 0 -4px; }.heroIndex { left: 22px; bottom: 22px; }.experience { padding: 72px 18px 65px; }.sectionHeading { display: block; margin-bottom: 28px; }.sectionHeading p { margin-top: 16px; }.chatLayout { grid-template-columns: 1fr; }.chatAside { border-right: 0; border-bottom: 1px solid #273543; padding: 17px 18px 16px; }.avatarStage { height: 110px; margin: 0; }.avatarHalo { width: 100px; height: 100px; }.avatarRing { width: 80px; height: 80px; }.avatarOrb { width: 52px; height: 52px; }.avatarStar { top: 10px; right: calc(50% - 55px); }.identity h3 { font-size: 16px; }.presence { margin-top: 9px; }.asideDivider,.capability { display: none; }.voiceToggle { margin-top: 15px; padding-top: 13px; }.chatHeader { padding: 16px; }.messageArea { padding: 22px 17px 18px; max-height: 420px; }.composerWrap { padding: 0 12px 13px; }.composerHint { font-size: 8px; }.composer { padding: 12px; }.principles { padding: 70px 22px 76px; }.principles h2 { margin-bottom: 38px; }.principleGrid { grid-template-columns: 1fr; }.principleGrid article,.principleGrid article:first-child,.principleGrid article:last-child { padding: 22px 0; border-right: 0; border-bottom: 1px solid #273643; }.principleGrid article:last-child { border-bottom: 0; }.principleGrid p { max-width: 440px; }.footer { align-items: flex-start; flex-wrap: wrap; padding: 24px 20px; }.footerTag { order: 3; width: 100%; }.footerRight { margin-left: auto; } }
 @media (prefers-reduced-motion:reduce) { .avatarListening .avatarRing,.avatarThinking .avatarRing,.thinkingDots i,.listeningBars i,.transcriptPulse { animation: none; } }
+
+
+/* NOCTHARIS / ELDRAVEN — cosmic-metal visual language */
+.appShell{background:#07070d}
+.topbar{background:rgba(7,7,13,.72);backdrop-filter:blur(22px);border-bottom-color:rgba(177,166,218,.14)}
+.hero{background:radial-gradient(ellipse at 72% 42%,rgba(113,91,176,.2),transparent 34%),radial-gradient(ellipse at 22% 88%,rgba(50,117,151,.13),transparent 38%),linear-gradient(145deg,#080910 0%,#10101a 52%,#080a12 100%)}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;background-image:radial-gradient(1px 1px at 12% 22%,#e5dcff 99%,transparent),radial-gradient(1px 1px at 78% 18%,#a9d8f4 99%,transparent),radial-gradient(1.5px 1.5px at 63% 76%,#f0a8c8 99%,transparent),radial-gradient(1px 1px at 35% 68%,#fff 99%,transparent),radial-gradient(1px 1px at 91% 54%,#c6a9ff 99%,transparent);background-size:310px 260px}
+.hero h1 em,.sectionHeading h2 em,.principles h2 em{color:#c6b4ff;text-shadow:0 0 28px rgba(160,130,255,.28)}
+.eyebrow{color:#b8a8df}.liveDot,.presenceDot,.secureDot{background:#bba7ff;box-shadow:0 0 12px rgba(187,167,255,.8)}
+.heroVisual{perspective:1000px}
+.visualGrid{opacity:.22;background-image:linear-gradient(rgba(176,160,218,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(176,160,218,.12) 1px,transparent 1px);transform:perspective(700px) rotateX(58deg) scale(1.35);transform-origin:center 65%}
+.orbit{border-color:rgba(184,169,244,.35);box-shadow:0 0 22px rgba(132,105,196,.08);animation:cosmicOrbit 26s linear infinite}
+.orbitMid{animation-duration:34s;animation-direction:reverse}.orbitInner{animation-duration:19s}
+.orbGlow{width:68%;background:radial-gradient(circle,rgba(170,142,255,.27),rgba(57,153,181,.14) 42%,rgba(234,155,198,.07) 58%,transparent 74%);filter:blur(22px);animation:coreBreath 7s ease-in-out infinite}
+.coreOrb{background:radial-gradient(circle at 29% 24%,#f7edff 0%,#c6b2ff 7%,#6b6caa 22%,#254d68 46%,#161a32 67%,#080a13 82%);box-shadow:inset -16px -19px 32px rgba(0,0,0,.7),inset 5px 5px 15px rgba(255,255,255,.5),0 0 72px rgba(163,136,255,.3),0 0 140px rgba(67,163,190,.12);animation:coreFloat 8s ease-in-out infinite}
+.coreShine{background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(200,180,255,.08));animation:shineDrift 9s ease-in-out infinite}
+.coreEye{border-color:rgba(245,231,255,.95);box-shadow:0 -3px 14px rgba(201,177,255,.5)}
+.node{background:#b8a8ff;border-color:#eee4ff;box-shadow:0 0 18px rgba(187,167,255,.9);animation:nodePulse 4s ease-in-out infinite}
+.nodeTwo{animation-delay:1.4s}.nodeThree{animation-delay:2.6s}
+.experience{background:linear-gradient(180deg,#0b0b14,#0b1018);border-top-color:rgba(178,162,221,.16)}
+.chatLayout{border-color:rgba(161,145,201,.3);background:rgba(12,14,24,.88);box-shadow:0 35px 110px rgba(0,0,0,.38),0 0 55px rgba(108,89,165,.07)}
+.chatAside{background:linear-gradient(160deg,#171724,#0d111b);border-color:rgba(161,145,201,.22)}
+.avatarHalo{background:radial-gradient(circle,rgba(173,145,255,.23),rgba(55,149,178,.1) 52%,transparent 72%);animation:coreBreath 7s ease-in-out infinite}
+.avatarRing{border-color:rgba(188,169,255,.42);box-shadow:0 0 0 11px rgba(188,169,255,.035),0 0 0 27px rgba(188,169,255,.025);animation:cosmicOrbit 32s linear infinite}
+.avatarOrb{background:radial-gradient(circle at 28% 24%,#f5eaff,#c2aaff 11%,#5c78a8 38%,#1d3650 68%,#090c16 84%);box-shadow:inset -10px -12px 17px rgba(0,0,0,.7),inset 3px 3px 8px rgba(255,255,255,.48),0 0 36px rgba(174,145,255,.36)}
+.avatarStar{color:#f1c5e1;text-shadow:0 0 15px #d9a5ff;animation:starTwinkle 3s ease-in-out infinite}
+.starter{background:rgba(30,30,47,.7);border-color:rgba(159,145,202,.25);backdrop-filter:blur(12px)}
+.starter:hover{border-color:#a98bff;background:rgba(54,43,78,.6);box-shadow:0 0 24px rgba(169,139,255,.12)}
+.composer{background:rgba(18,20,32,.86);border-color:rgba(164,151,207,.35);backdrop-filter:blur(14px)}
+.composer:focus-within{border-color:#b8a2ff;box-shadow:0 0 28px rgba(169,139,255,.1)}
+.principles{background:radial-gradient(ellipse at 50% 0%,rgba(111,83,167,.15),transparent 58%),#080910;border-top-color:rgba(178,162,221,.14)}
+.principleGrid{border-color:rgba(161,145,201,.26)}.principleGrid article{border-color:rgba(161,145,201,.2)}
+@keyframes cosmicOrbit{to{transform:rotate(332deg)}}
+@keyframes coreBreath{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes coreFloat{0%,100%{transform:translate3d(0,0,0) rotate(-3deg)}50%{transform:translate3d(0,-10px,0) rotate(3deg)}}
+@keyframes shineDrift{0%,100%{transform:translateX(0) rotate(-33deg);opacity:.55}50%{transform:translateX(16%) rotate(-25deg);opacity:.9}}
+@keyframes nodePulse{0%,100%{box-shadow:0 0 10px rgba(187,167,255,.5)}50%{box-shadow:0 0 23px rgba(187,167,255,1),0 0 40px rgba(94,180,212,.25)}}
+@keyframes starTwinkle{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.orbit,.orbGlow,.coreOrb,.coreShine,.node,.avatarHalo,.avatarRing,.avatarStar{animation:none!important}}
+@media(max-width:760px){.hero{background:radial-gradient(ellipse at 50% 58%,rgba(113,91,176,.18),transparent 44%),linear-gradient(145deg,#080910,#10101a)}}
