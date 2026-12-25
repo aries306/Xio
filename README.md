@@ -1,8 +1,8 @@
-# XIO 2.0 — The Intelligence Layer for Your Ambition
+# NOCTHARIS — ELDRAVEN Living Reality
 
-**A personal intelligence ecosystem.** XIO learns how each person works, understands where they're going, and helps them get there — the "private superhero working for you" experience.
+**AEVIONT** is the category: a new kind of living intelligent reality. **NOCTHARIS** is the master identity. ELDRAVEN is the reality people enter, explore, and shape. AETHREN is its foundational intelligence. The conversational presence is distinct from AETHREN and can be personally named through discovery.
 
-This is the complete, launch-ready product: marketing site + fully working app.
+This repository contains the current web implementation and its evolving reality architecture. Deployment readiness must be verified separately.
 
 ---
 
@@ -23,27 +23,27 @@ There is **no build step, no backend, no dependency**. Everything runs client-si
 
 ## What's inside
 
-**The site — a 4-page cinematic experience** navigated through the **Slipstream**, a signature chromatic light-tunnel transition:
+- The experience is a living reality, not an environment, ecosystem, domain, game, or chatbot.\n- NOCTHARIS, ELDRAVEN, and AETHREN are the fixed foundational identities.\n- The conversational presence is distinct from AETHREN and may be personally named through discovery.\n- Other parts of the reality are introduced through experience and named as people discover them.\n- Do not pre-label undiscovered systems with invented product names.\n\n## Current implementation
 
-- **Home** (`#/home`) — hero with a living neural orb, The XIO Effect, beta reviews, "two doors" portal cards
-- **Intelligence** (`#/intelligence`) — day-5 XIO briefing demo, animated learning-loop wheel (Interact → Anticipate), honesty/confidence/psychology principles, 6-stage evolution timeline, beta reviews
+- **Home** (`#/home`) — hero with a living neural orb, The NOCTHARIS Effect, beta reviews, "two doors" portal cards
+- **Intelligence** (`#/intelligence`) — day-5 NOCTHARIS briefing demo, animated learning-loop wheel (Interact → Anticipate), honesty/confidence/psychology principles, 6-stage evolution timeline, beta reviews
 - **Systems** (`#/systems`) — synapse strip showing all 8 capabilities sharing one signal, capability grid with deep-links into the app, beta reviews
 - **Pricing** (`#/pricing`) — 4-tier pricing (Core free / Pro $29 / Business $79 / Executive $199) with annual toggle, value reviews, FAQ
 
-Ambient: a **neural-field canvas** (constellation of memory nodes with traveling pulses) runs behind everything, with parallax to the cursor. All animations respect `prefers-reduced-motion`. The **XIO wordmark** is a custom animated SVG (geometric X·I·O with orbiting electron, halo ring, periodic shine sweep, glitch on hover) used consistently across nav, footer, onboarding and the app sidebar.
+Ambient: a **neural-field canvas** (constellation of memory nodes with traveling pulses) runs behind everything, with parallax to the cursor. All animations respect `prefers-reduced-motion`. The **NOCTHARIS wordmark** is a custom animated SVG (geometric X·I·O with orbiting electron, halo ring, periodic shine sweep, glitch on hover) used consistently across nav, footer, onboarding and the app sidebar.
 
-**The App**
+**The current web experience**
 - **Conversational onboarding** — 6-question calibration that builds the initial Intelligence Profile
-- **Talk to XIO** — chat with real memory extraction, "Should I remember this?" confirmation chips, and psychology-mode responses (clarity / focus / decision / action / encouragement / simplification / celebration…)
+- **Talk to NOCTHARIS** — chat with real memory extraction, "Should I remember this?" confirmation chips, and psychology-mode responses (clarity / focus / decision / action / encouragement / simplification / celebration…)
 - **Today briefing** — greeting by time of day, priority, momentum streak, "Something I noticed", and the Suggested Next Move with a working **25-minute focus sprint** overlay
-- **My Intelligence** — the narrative of what XIO has learned about you, with confidence levels and hedged language
+- **My Intelligence** — the narrative of what NOCTHARIS has learned about you, with confidence levels and hedged language
 - **Insights** — pattern detection with evidence + "That's right / Not quite" confirmation training
 - **Memory** — full user control: view, correct, delete, add manually, export JSON, wipe. Confidence-colored.
 - **Goals & Projects** — progress tracking, stall detection (feeds the next-best-action engine)
 - **Content Engine** — posts, LinkedIn, emails, ads, video outlines in your adaptive tone
 - **Prompt Builder** — live-assembled professional prompts + saved library
 - **Prompt Packs** — 6 packs × 8 pro-grade prompts (Clarity, Growth, Content, Decisions, Sales, Performance) with Pro gating that actually works against the plan system
-- **Toolkits** — 4 expandable operating frameworks (Clarity System, Momentum OS, Decision Engine, XIO Effect Playbook)
+- **Toolkits** — 4 expandable operating frameworks (Clarity System, Momentum OS, Decision Engine, NOCTHARIS Effect Playbook)
 - **Settings** — identity, tone, detail level, plan, learning toggles, export, full reset
 
 **One-click demo:** "Explore a live demo" seeds a realistic Day-5 profile so reviewers instantly see the learned-intelligence experience.
@@ -63,7 +63,7 @@ Message → classify (psychology layer: what help do they need?)
 
 `js/engine.js` is deliberately organized as a swappable module:
 
-- **PRODUCTION HOOK** — replace the internals of `XIO_ENGINE.generateReply()` with a call to your model router (OpenAI/Anthropic/local), passing the assembled memory + classification context. One function, rest of the app unchanged.
+- **PRODUCTION HOOK** — replace the internals of `NOCTHARIS_ENGINE.generateReply()` with a call to your model router (OpenAI/Anthropic/local), passing the assembled memory + classification context. One function, rest of the app unchanged.
 - Persistence layer: swap `localStorage` get/save for Postgres/Appwrite/Supabase per-user rows.
 - The conversation-history, confidence, interest-graph and insight schemas in `engine.js` already match the multi-user production design.
 
@@ -76,4 +76,4 @@ Message → classify (psychology layer: what help do they need?)
 
 ---
 
-Built from the XIO vision: *stop building, start scaling — experience the XIO Effect.*
+Built from the NOCTHARIS vision: *stop building, start scaling — experience the NOCTHARIS Effect.*
