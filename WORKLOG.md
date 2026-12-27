@@ -23,7 +23,7 @@
 - [ ] Renderer fallback is implemented, but FULL / REDUCED / STATIC transitions and draw-call limits have not been measured.
 
 ### Unknown / not yet proven
-- [ ] Cloudflare Workers Build and deployment result.
+- [ ] Cloudflare Workers Build and deployment result. First build exposed a pre-existing malformed JSX expression in the legacy Pages Router file; corrected that syntax on this branch. The latest build is queued, so the corrected build is not yet verified.
 - [ ] Live worker URL and browser rendering.
 - [ ] Entity and edge rows created for a real signed-in user.
 - [ ] Refresh restores the same cloud-backed entity.
