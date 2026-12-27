@@ -41,7 +41,7 @@ export function EldravenEntry() {
   useEffect(() => {
     if (!supabase) return;
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => { if (alive) setUserEmail(data.session?.user.email || null); });
+    supabase.auth.getSession().then(({ data }) => { if (alive) { setUserEmail(data.session?.user.email || null); if (data.session?.access_token) void loadRemote(data.session.access_token); } });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUserEmail(session?.user.email || null);
       if (session?.user) void loadRemote(session.access_token);
