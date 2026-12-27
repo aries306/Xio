@@ -83,7 +83,35 @@ function PresenceCore() {
   </group>;
 }
 
-function EdgeLink({ edge, entities }: { edge: { from_id: string; to_id: string; strength: number }; entities: RealityEntity[] }) {\n  const from = entities.find(entity => entity.id === edge.from_id);\n  const to = entities.find(entity => entity.id === edge.to_id);\n  const line = useMemo(() => {\n    if (!from || !to) return null;\n    const a = new THREE.Vector3(...hashPosition(from.id));\n    const b = new THREE.Vector3(...hashPosition(to.id));\n    const geometry = new THREE.BufferGeometry().setFromPoints([a, b]);\n    const material = new THREE.LineBasicMaterial({ color: "#8fe7ed", transparent: true, opacity: Math.max(0.16, Math.min(0.72, edge.strength)), depthWrite: false });\n    return new THREE.Line(geometry, material);\n  }, [from, to, edge.strength]);\n  useEffect(() => () => { line?.geometry.dispose(); (line?.material as THREE.Material | undefined)?.dispose(); }, [line]);\n  return line ? <primitive object={line} /> : null;\n}\n\nfunction FocusCamera({ entities }: { entities: RealityEntity[] }) {\n  const selectedId = useRealityStore(state => state.selectedId);\n  const { camera } = useThree();\n  useFrame((_, delta) => {\n    const selected = entities.find(entity => entity.id === selectedId);\n    const point = selected ? new THREE.Vector3(...hashPosition(selected.id)) : new THREE.Vector3(0, 0, 0);\n    const desired = selected ? new THREE.Vector3(point.x * 0.42, point.y * 0.42, 10 + point.z * 0.3) : new THREE.Vector3(0, 0, 10);\n    camera.position.lerp(desired, 1 - Math.exp(-delta * 1.35));\n    camera.lookAt(point);\n  });\n  return null;\n}\n\nfunction SceneContents({ mobile, entities, edges }: { mobile: boolean; entities: RealityEntity[]; edges: { id: string; from_id: string; to_id: string; strength: number }[] }) {
+function EdgeLink({ edge, entities }: { edge: { from_id: string; to_id: string; strength: number }; entities: RealityEntity[] }) {
+  const from = entities.find(entity => entity.id === edge.from_id);
+  const to = entities.find(entity => entity.id === edge.to_id);
+  const line = useMemo(() => {
+    if (!from || !to) return null;
+    const a = new THREE.Vector3(...hashPosition(from.id));
+    const b = new THREE.Vector3(...hashPosition(to.id));
+    const geometry = new THREE.BufferGeometry().setFromPoints([a, b]);
+    const material = new THREE.LineBasicMaterial({ color: "#8fe7ed", transparent: true, opacity: Math.max(0.16, Math.min(0.72, edge.strength)), depthWrite: false });
+    return new THREE.Line(geometry, material);
+  }, [from, to, edge.strength]);
+  useEffect(() => () => { line?.geometry.dispose(); (line?.material as THREE.Material | undefined)?.dispose(); }, [line]);
+  return line ? <primitive object={line} /> : null;
+}
+
+function FocusCamera({ entities }: { entities: RealityEntity[] }) {
+  const selectedId = useRealityStore(state => state.selectedId);
+  const { camera } = useThree();
+  useFrame((_, delta) => {
+    const selected = entities.find(entity => entity.id === selectedId);
+    const point = selected ? new THREE.Vector3(...hashPosition(selected.id)) : new THREE.Vector3(0, 0, 0);
+    const desired = selected ? new THREE.Vector3(point.x * 0.42, point.y * 0.42, 10 + point.z * 0.3) : new THREE.Vector3(0, 0, 10);
+    camera.position.lerp(desired, 1 - Math.exp(-delta * 1.35));
+    camera.lookAt(point);
+  });
+  return null;
+}
+
+function SceneContents({ mobile, entities, edges }: { mobile: boolean; entities: RealityEntity[]; edges: { id: string; from_id: string; to_id: string; strength: number }[] }) {
   const { gl } = useThree();
   const setRenderer = useRealityStore(state => state.setRenderer);
   const frames = useRef(0);
