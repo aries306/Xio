@@ -51,3 +51,22 @@ export async function generateIntake(text: string): Promise<ProviderResult> {
   }
   return { plan: offlineIntake(text), provider: "offline", inputTokens: 0, outputTokens: 0 };
 }
+
+
+export async function createGeminiEmbedding(text: string): Promise<string | null> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  try {
+    const response = await fetchRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${key}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "models/gemini-embedding-001", content: { parts: [{ text }] }, outputDimensionality: 768 }),
+    });
+    const data = await response.json() as any;
+    const values = data?.embedding?.values;
+    if (!Array.isArray(values) || values.length !== 768 || values.some((value: unknown) => typeof value !== "number" || !Number.isFinite(value))) return null;
+    return `[${values.join(",")}]`;
+  } catch {
+    return null;
+  }
+}
