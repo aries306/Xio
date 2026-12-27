@@ -39,14 +39,13 @@ Last updated: 2026-12-27
 - Semantic recall is not yet wired into AETHREN conversational responses; no 30-memory retrieval acceptance test has been run.
 
 ## Phase 6 — ROVERS
-**Code:** partial; no autonomous execution.
-- ROVER task proposals persist in Supabase with explicit status.
-- Current authorization path deliberately records a blocked state because no real execution adapter is connected.
-- Still missing: Cloudflare Cron queue runner, actual bounded task execution, source/artifact persistence, deterministic handoffs, and closed-tab completion proof.
-- No task is represented as completed unless a real runner produces its result.
+**Code:** bounded in-reality planning runner implemented; not autonomous external execution.
+- ROVER proposals persist in Supabase. Explicit AUTHORIZE & RUN calls an authenticated server route, moves the task through running, builds a structured execution brief from matching user-owned reality entities, persists the artifact, marks done, and records an event.
+- The artifact is explicit about scope: it plans and organizes within ELDRAVEN; it does not claim to browse, message, purchase, or operate third-party services.
+- Still missing: scheduled Cloudflare Cron execution, broader research/discovery/execution adapters, closed-tab completion proof, and retry/lease protection for concurrent workers.
 
 ## Phase 7 — coherent spaces and cross-device continuity
-**Code:** partial.
+**Code:** partial; realtime subscriptions expanded in the latest source.
 - Room-style routes exist for Now, Next, Projects, TESSERA, Knowledge, ROVERS, Learning, and Outcomes.
 - Rooms share the same starfield/3D reality and live entity/edge state.
 - Main entry now subscribes to Supabase Realtime changes for entities, edges, memories, ROVERS, and profiles; rooms subscribe to memories, ROVERS, events, and entities.
@@ -57,7 +56,7 @@ Last updated: 2026-12-27
 - Separate Worker: `noctharis-eldraven-runtime`.
 - Worker URL: https://noctharis-eldraven-runtime.rieza902.workers.dev
 - Build `92a64f10-7857-495b-8870-2f3f09f88faf` succeeded and deployed version `3f6a0369-053d-486e-b0c5-e3fa53554aba` to https://noctharis-eldraven-runtime.rieza902.workers.dev.
-- Subsequent Realtime/voice-interruption source changes are committed but require a fresh deployment and browser verification.
+- Realtime synchronization, speech interruption, and the bounded ROVER execution artifact are committed after that deployment. The newest source still requires a fresh build/deployment and real-browser verification.
 - Supabase organization is Free. No paid resource was provisioned. Optional AI providers require free-tier API keys supplied by the owner; no paid key has been added.
 - The old Pages project remains untouched.
 
