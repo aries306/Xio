@@ -40,7 +40,9 @@ export function EldravenEntry() {
       setUserEmail(session?.user.email || null);
       if (session?.user) void loadRemote(session.access_token);
     });
-    const onOnline = () => { void supabase.auth.getSession().then(({ data }) => { if (data.session?.access_token) void loadRemote(data.session.access_token); }); };\n    window.addEventListener("online", onOnline);\n    return () => { alive = false; window.removeEventListener("online", onOnline); listener.subscription.unsubscribe(); recognitionRef.current?.stop(); window.speechSynthesis?.cancel(); };
+    const onOnline = () => { void supabase.auth.getSession().then(({ data }) => { if (data.session?.access_token) void loadRemote(data.session.access_token); }); };
+    window.addEventListener("online", onOnline);
+    return () => { alive = false; window.removeEventListener("online", onOnline); listener.subscription.unsubscribe(); recognitionRef.current?.stop(); window.speechSynthesis?.cancel(); };
   }, [supabase]);
 
   useEffect(() => {
