@@ -2,7 +2,6 @@ import { createClient } from "@supabase/supabase-js";
 import { IntakeInputSchema } from "../../../../lib/aethren/contracts";
 import { createGeminiEmbedding, generateIntake } from "../../../../lib/aethren";
 
-export const runtime = "edge";
 
 export async function POST(request: Request) {
   let body: unknown;
