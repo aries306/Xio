@@ -51,7 +51,10 @@ export async function POST(request: Request) {
         if (error) throw error;
         savedEdges = data || [];
       }
-      const embedding = await createGeminiEmbedding(parsed.data.text);\n      const memoryRow: Record<string, unknown> = { user_id: userId, source: "intake", content: parsed.data.text, kind: "thought" };\n      if (embedding) memoryRow.embedding = embedding;\n      const { error: memoryError } = await supabase.from("memories").insert(memoryRow);
+      const embedding = await createGeminiEmbedding(parsed.data.text);
+      const memoryRow: Record<string, unknown> = { user_id: userId, source: "intake", content: parsed.data.text, kind: "thought" };
+      if (embedding) memoryRow.embedding = embedding;
+      const { error: memoryError } = await supabase.from("memories").insert(memoryRow);
       if (memoryError) throw memoryError;
       await supabase.from("events").insert([
         { user_id: userId, type: "thought.received", payload: { text: parsed.data.text } },
