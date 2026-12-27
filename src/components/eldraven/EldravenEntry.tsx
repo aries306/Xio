@@ -1,0 +1,173 @@
+"use client";
+
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, AudioLines, LockKeyhole, Mic, MicOff, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { EldravenWorld } from "./EldravenWorld";
+import { getSupabaseBrowserClient } from "../../lib/supabase/browser";
+import { useRealityStore } from "../../lib/eldraven/store";
+
+type SpeechRecognitionLike = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((event: any) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
+type SpeechWindow = Window & { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
+
+export function EldravenEntry() {
+  const [draft, setDraft] = useState("");
+  const [reply, setReply] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMessage, setAuthMessage] = useState("");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [listening, setListening] = useState(false);
+  const [selectedLabel, setSelectedLabel] = useState("");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const supabase = getSupabaseBrowserClient();
+  const entities = useRealityStore(state => state.entities);
+  const activity = useRealityStore(state => state.activity);
+  const drawCalls = useRealityStore(state => state.drawCalls);
+  const rendererTier = useRealityStore(state => state.rendererTier);
+  const selectedId = useRealityStore(state => state.selectedId);
+  const addIntake = useRealityStore(state => state.addIntake);
+  const setActivity = useRealityStore(state => state.setActivity);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => { if (alive) setUserEmail(data.session?.user.email || null); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user.email || null);
+      if (session?.user) void loadRemote(session.access_token);
+    });
+    return () => { alive = false; listener.subscription.unsubscribe(); recognitionRef.current?.stop(); window.speechSynthesis?.cancel(); };
+  }, [supabase]);
+
+  useEffect(() => {
+    const selected = entities.find(entity => entity.id === selectedId);
+    setSelectedLabel(selected?.label || "");
+  }, [entities, selectedId]);
+
+  async function loadRemote(token: string) {
+    if (!supabase) return;
+    const [entityResult, edgeResult] = await Promise.all([
+      supabase.from("entities").select("id,kind,label,summary,salience,created_at").order("created_at", { ascending: false }).limit(250),
+      supabase.from("edges").select("id,from_id,to_id,relation,strength,evidence").limit(500),
+    ]);
+    if (entityResult.data) addIntake(entityResult.data as any, (edgeResult.data || []) as any);
+    const pending = useRealityStore.getState().pending.slice();
+    for (const item of pending) {
+      const result = await submitIntake(item.text, token);
+      if (result?.persistence === "supabase") useRealityStore.getState().removeQueued(item.text);
+    }
+  }
+
+  async function submitIntake(text: string, token?: string) {
+    const response = await fetch("/api/aethren/intake", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ text }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "The thought could not be placed.");
+    addIntake(data.entities || [], data.edges || []);
+    if (data.persistence !== "supabase") useRealityStore.getState().queueIntake(text);
+    setReply(data.reply || "A new thought has entered the reality.");
+    setActivity("discovery");
+    window.setTimeout(() => setActivity("idle"), 1800);
+    return data;
+  }
+
+  async function sendThought(event?: FormEvent) {
+    event?.preventDefault();
+    const text = draft.trim();
+    if (!text || busy) return;
+    setDraft(""); setNotice(""); setBusy(true); setActivity("thinking");
+    try {
+      const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+      await submitIntake(text, session?.access_token);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Connection interrupted. Your local reality is still available.");
+      useRealityStore.getState().queueIntake(text);
+    } finally { setBusy(false); setActivity("idle"); }
+  }
+
+  async function requestLink(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) { setAuthMessage("Email sign-in is not configured yet. Your thoughts are still saved on this device."); return; }
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: window.location.origin } });
+    setAuthMessage(error ? error.message : "A sign-in link is on its way. Open it on this device to sync your reality.");
+  }
+
+  function toggleListening() {
+    if (listening) { recognitionRef.current?.stop(); setListening(false); return; }
+    const speechWindow = window as SpeechWindow;
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!Recognition) { setNotice("Voice input is not supported in this browser. You can still bring a thought by typing."); return; }
+    const recognition = new Recognition();
+    recognition.lang = navigator.language || "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = event => {
+      const transcript = Array.from(event.results as ArrayLike<any>).map(result => result[0].transcript).join(" ");
+      setDraft(transcript);
+    };
+    recognition.onerror = () => { setListening(false); setNotice("Microphone access was interrupted. Check your browser permission and try again."); };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    try { recognition.start(); setListening(true); setActivity("listening"); } catch { setNotice("The microphone could not start."); }
+  }
+
+  function speakReply() {
+    if (!voiceEnabled || !reply || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(reply);
+    utterance.rate = 0.96; utterance.pitch = 1.02;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  return <main className="eldraven-shell">
+    <EldravenWorld/>
+    <header className="reality-header">
+      <a className="reality-brand" href="/" aria-label="NOCTHARIS ELDRAVEN"><span className="brand-orbit"><i/></span><span><strong>NOCTHARIS</strong><small>ELDRAVEN</small></span></a>
+      <div className="reality-signal"><i className={activity !== "idle" ? "signal-active" : ""}/><span>{activity === "thinking" ? "AETHREN IS CONNECTING THOUGHTS" : activity === "listening" ? "LISTENING" : "THE REALITY IS AWAKE"}</span></div>
+      <div className="header-actions">
+        <span className="render-readout">{rendererTier} · {drawCalls} CALLS</span>
+        <button className="icon-action" onClick={() => setVoiceEnabled(value => !value)} aria-label={voiceEnabled ? "Mute voice" : "Enable voice"}>{voiceEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}</button>
+        <button className="identity-action" onClick={() => setAuthOpen(true)}><LockKeyhole size={13}/>{userEmail ? userEmail.split("@")[0] : "SYNC REALITY"}</button>
+      </div>
+    </header>
+
+    <section className="arrival-copy">
+      <div className="arrival-kicker"><Sparkles size={12}/> YOUR PERSONAL INTELLIGENCE</div>
+      <h1>{entities.length ? <>A thought<br/><em>takes form.</em></> : <>There you<br/><em>are.</em></>}</h1>
+      <p>{entities.length ? "Your ideas are beginning to connect. Follow the light." : "Bring me the thought. I'll help you see what it means — and what it could become."}</p>
+      <div className="reality-coordinates"><span>NOCTHARIS / ELDRAVEN</span><span>FOUNDATIONAL INTELLIGENCE · AETHREN</span></div>
+    </section>
+
+    {selectedLabel && <div className="selected-entity"><span>IN THE REALITY</span><strong>{selectedLabel}</strong><button onClick={() => useRealityStore.getState().select(null)} aria-label="Close selected entity">×</button></div>}
+
+    <section className="thought-zone">
+      {reply && <div className="thought-response"><span>THE PRESENCE</span><p>{reply}</p><button onClick={speakReply} aria-label="Speak response"><AudioLines size={15}/></button></div>}
+      {notice && <div className="thought-notice">{notice}<button onClick={() => setNotice("")}>×</button></div>}
+      <form className="thought-composer" onSubmit={sendThought}>
+        <span className="composer-sigil">✳</span>
+        <textarea ref={inputRef} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendThought(); } }} rows={1} maxLength={4000} placeholder={listening ? "Your voice is becoming a thought…" : "What's on your mind?"} aria-label="Bring a thought into ELDRAVEN"/>
+        <button type="button" className={listening ? "mic-action mic-live" : "mic-action"} onClick={toggleListening} aria-label={listening ? "Stop listening" : "Speak"}>{listening ? <MicOff size={18}/> : <Mic size={18}/>}</button>
+        <button type="submit" className="send-action" disabled={!draft.trim() || busy} aria-label="Place thought">{busy ? <span className="working-dots">···</span> : <ArrowUpRight size={20}/>}</button>
+      </form>
+      <div className="composer-caption"><span>{entities.length} {entities.length === 1 ? "THOUGHT" : "THOUGHTS"} IN YOUR REALITY</span><span>{busy ? "WEAVING CONNECTIONS" : listening ? "VOICE INPUT ACTIVE" : "YOUR WORDS SHAPE WHAT HAPPENS NEXT"}</span></div>
+    </section>
+
+    <footer className="reality-footer"><span>NOT A PLACE TO VISIT. A REALITY TO ENTER.</span><span>VEA · YOUR CONVERSATIONAL PRESENCE</span></footer>
+
+    {authOpen && <div className="arrival-auth" role="dialog" aria-modal="true" aria-label="Sync your reality">
+      <div className="auth-atmosphere"/>
+      <button className="auth-close" onClick={() => setAuthOpen(false)} aria-label="Close sign in">×</button>
+      <div className="auth-content"><span className="arrival-kicker"><LockKeyhole size={12}/> CONTINUITY ACROSS DEVICES</span><h2>Keep what<br/><em>you discover.</em></h2><p>One link. Your reality follows you.</p>
+        <form onSubmit={requestLink}><label htmlFor="reality-email">YOUR EMAIL</label><input id="reality-email" type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="you@example.com"/><button type="submit">SEND MY SIGN-IN LINK <ArrowUpRight size={16}/></button></form>
+        {authMessage && <div className="auth-message">{authMessage}</div>}
+      </div>
+    </div>}
+  </main>;
+}
