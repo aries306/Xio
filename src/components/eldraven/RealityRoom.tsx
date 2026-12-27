@@ -60,7 +60,17 @@ export function RealityRoom({ room }: { room: RoomKey }) {
     if (e.data) setEvents(e.data);
     if (m.error || r.error || e.error) setMessage("Some cloud records could not be loaded. Local reality remains available.");
   }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    void refresh();
+    if (!supabase) return;
+    const channel = supabase.channel("eldraven-room-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "memories" }, () => { void refresh(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "rovers" }, () => { void refresh(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "events" }, () => { void refresh(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "entities" }, () => { void refresh(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [supabase]);
 
   const title = copy[room];
   const entities = useMemo(() => room === "projects" ? localEntities.filter(e => e.kind === "project") : room === "learning" ? localEntities.filter(e => e.kind === "goal" || e.kind === "memory") : localEntities, [localEntities, room]);
