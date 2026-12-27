@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { IntakeInputSchema } from "../../../../lib/aethren/contracts";
-import { generateIntake } from "../../../../lib/aethren";
+import { createGeminiEmbedding, generateIntake } from "../../../../lib/aethren";
 
 export const runtime = "edge";
 
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
         if (error) throw error;
         savedEdges = data || [];
       }
-      const { error: memoryError } = await supabase.from("memories").insert({ user_id: userId, source: "intake", content: parsed.data.text, kind: "thought" });
+      const embedding = await createGeminiEmbedding(parsed.data.text);\n      const memoryRow: Record<string, unknown> = { user_id: userId, source: "intake", content: parsed.data.text, kind: "thought" };\n      if (embedding) memoryRow.embedding = embedding;\n      const { error: memoryError } = await supabase.from("memories").insert(memoryRow);
       if (memoryError) throw memoryError;
       await supabase.from("events").insert([
         { user_id: userId, type: "thought.received", payload: { text: parsed.data.text } },
