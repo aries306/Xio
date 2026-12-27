@@ -27,7 +27,7 @@ const copy: Record<RoomKey, { overline: string; title: string; description: stri
   projects: { overline: "ELDRAVEN / PROJECTS", title: "Work with its memory intact.", description: "Projects are living clusters of goals, decisions, evidence, and outcomes — not disconnected cards." },
   memory: { overline: "TESSERA / MEMORY FABRIC", title: "Remembered, never assumed.", description: "Your stored thoughts remain inspectable and removable. Scope and evidence matter as much as recall." },
   intelligence: { overline: "AETHREN / KNOWLEDGE", title: "See how things connect.", description: "Entities and relationships emerge from what you actually enter. Unconfirmed connections remain unresolved." },
-  agents: { overline: "ROVERS / SPECIALIZED WORK", title: "Work that stays accountable.", description: "Propose bounded tasks, authorize them deliberately, and keep blocked work visible instead of pretending it ran." },
+  agents: { overline: "ROVERS / SPECIALIZED WORK", title: "Work that stays accountable.", description: "Run bounded planning tasks against your living reality. External actions remain outside scope until a verified capability is connected." },
   learning: { overline: "ELDRAVEN / LEARNING", title: "What is becoming knowledge?", description: "Review the ideas and memories worth keeping. Nothing is silently promoted to a permanent truth." },
   effect: { overline: "ELDRAVEN / OUTCOMES", title: "What actually changed?", description: "A trace of events recorded by the reality. Missing evidence stays missing; outcomes are never invented." },
 };
@@ -103,7 +103,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
     setBusy(true);
     const { data: session } = await supabase.auth.getSession();
     if (!session.session) { setMessage("Sign in to create durable ROVER tasks."); setBusy(false); return; }
-    const { error } = await supabase.from("rovers").insert({ user_id: session.session.user.id, role: "research", objective, status: "proposed" });
+    const { error } = await supabase.from("rovers").insert({ user_id: session.session.user.id, role: "planning", objective, status: "proposed" });
     setMessage(error ? "The ROVER task could not be saved." : "Task proposed. It will not run until you authorize it.");
     if (!error) setTask("");
     await refresh(); setBusy(false);
@@ -149,11 +149,11 @@ export function RealityRoom({ room }: { room: RoomKey }) {
       {message && <div className={styles.notice}>{message}<button onClick={() => setMessage("")}>×</button></div>}
 
       {room === "memory" && <form className={styles.form} onSubmit={addMemory}><input value={memoryDraft} onChange={e => setMemoryDraft(e.target.value)} placeholder="A thought worth keeping…" maxLength={4000}/><button disabled={busy || !memoryDraft.trim()}><ArrowUpRight size={17}/></button></form>}
-      {room === "agents" && <form className={styles.form} onSubmit={proposeRover}><input value={task} onChange={e => setTask(e.target.value)} placeholder="Describe one bounded task for a ROVER…" maxLength={2000}/><button disabled={busy || !task.trim()}><ArrowUpRight size={17}/></button></form>}
+      {room === "agents" && <form className={styles.form} onSubmit={proposeRover}><input value={task} onChange={e => setTask(e.target.value)} placeholder="Describe one bounded planning task for a ROVER…" maxLength={2000}/><button disabled={busy || !task.trim()}><ArrowUpRight size={17}/></button></form>}
 
       <div className={styles.records}>
         {room === "memory" ? memories.length ? memories.map(m => <article key={m.id} className={styles.record}><div><span className={styles.recordType}>{m.kind} / {m.source}</span><p>{m.content}</p><small>{new Date(m.occurred_at).toLocaleString()}</small></div><button className={styles.delete} onClick={() => void removeMemory(m.id)} aria-label="Delete memory"><Trash2 size={15}/></button></article>) : <Empty text={email ? "No cloud memories have been recorded yet." : "Sign in to inspect cloud memories. Device thoughts remain on the main reality."}/> : null}
-        {room === "agents" ? rovers.length ? rovers.map(r => <article key={r.id} className={styles.record}><div><span className={styles.recordType}>ROVER / {r.status.toUpperCase()}</span><p>{r.objective}</p>{r.result && <small>{r.result.reason || JSON.stringify(r.result)}</small>}</div>{(r.status === "proposed" || r.status === "authorized") && <button className={styles.smallAction} disabled={busy} onClick={() => void runRover(r.id)}>AUTHORIZE &amp; RUN</button>}</article>) : <Empty text={email ? "No ROVER tasks yet. Propose a bounded objective above." : "Sign in to create durable ROVER tasks."}/> : null}
+        {room === "agents" ? rovers.length ? rovers.map(r => <article key={r.id} className={styles.record}><div><span className={styles.recordType}>ROVER / {r.status.toUpperCase()}</span><p>{r.objective}</p>{r.result?.artifact && <div className={styles.roverArtifact}><strong>{r.result.artifact.title}</strong><ol>{r.result.artifact.steps?.map((step: Row) => <li key={step.order}><b>{step.action}</b><span>{step.detail}</span></li>)}</ol><small>{r.result.artifact.scope}</small></div>}{r.result?.reason && <small>{r.result.reason}</small>}</div>{(r.status === "proposed" || r.status === "authorized") && <button className={styles.smallAction} disabled={busy} onClick={() => void runRover(r.id)}>AUTHORIZE &amp; RUN</button>}</article>) : <Empty text={email ? "No ROVER tasks yet. Propose a bounded objective above." : "Sign in to create durable ROVER tasks."}/> : null}
         {room === "effect" ? events.length ? events.map(e => <article key={e.id} className={styles.record}><div><span className={styles.recordType}>{e.type}</span><p>{JSON.stringify(e.payload)}</p><small>{new Date(e.created_at).toLocaleString()}</small></div></article>) : <Empty text="No recorded events yet. As thoughts are entered and connections are created, their trace appears here."/> : null}
         {["now","next","projects","intelligence","learning"].includes(room) ? entities.length ? entities.map(e => <article key={e.id} className={styles.record}><div><span className={styles.recordType}>{e.kind.toUpperCase()} / SALIENCE {Math.round(e.salience * 100)}%</span><p>{e.label}</p><small>{e.summary}</small></div></article>) : <Empty text="This space is quiet. Bring a thought into ELDRAVEN and it will take form here."/> : null}
       </div>
