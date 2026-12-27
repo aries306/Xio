@@ -7,7 +7,7 @@ Last updated: 2026-12-27
 
 - Next.js App Router, strict TypeScript, React Three Fiber, Zustand, Zod, Tailwind, OpenNext, Cloudflare Worker.
 - Supabase Free project has the ELDRAVEN tables, RLS policies, and pgvector extension.
-- AETHREN intake extracts entities/edges with optional Gemini/Groq/OpenRouter/SambaNova free-provider keys and deterministic offline fallback.
+- AETHREN intake extracts entities/edges with optional Gemini/Groq/OpenRouter/SambaNova free-provider keys and deterministic offline fallback. The intake handler now uses the OpenNext-supported Node.js runtime rather than the unsupported Next.js Edge runtime.
 - Device-local state persists in Zustand; queued intake can replay when authenticated.
 - Central presence, starfield, entity objects, selection, graph edges, camera focus, and renderer fallback are implemented.
 - Still unproven: browser input → entity → visible object → refresh restore; offline replay; draw-call limits; real user cloud persistence.
@@ -56,7 +56,7 @@ Last updated: 2026-12-27
 - Separate Worker: `noctharis-eldraven-runtime`.
 - Worker URL: https://noctharis-eldraven-runtime.rieza902.workers.dev
 - Build `92a64f10-7857-495b-8870-2f3f09f88faf` succeeded and deployed version `3f6a0369-053d-486e-b0c5-e3fa53554aba` to https://noctharis-eldraven-runtime.rieza902.workers.dev.
-- Realtime synchronization, speech interruption, and the bounded ROVER execution artifact are committed after that deployment. The newest source still requires a fresh build/deployment and real-browser verification.
+- Realtime synchronization, speech interruption, and the bounded ROVER execution artifact are committed after that deployment. The newest source (including the ROVER runner and OpenNext runtime correction) still requires a fresh build/deployment and real-browser verification.
 - Supabase organization is Free. No paid resource was provisioned. Optional AI providers require free-tier API keys supplied by the owner; no paid key has been added.
 - The old Pages project remains untouched.
 
