@@ -86,7 +86,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
     await refresh();
   }
 
-  async function proposeRover(event: React.FormEvent) {
+  async function proposeRover(event: FormEvent) {
     event.preventDefault();
     const objective = task.trim();
     if (!objective || !supabase) return;
