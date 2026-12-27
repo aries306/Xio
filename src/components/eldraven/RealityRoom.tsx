@@ -109,11 +109,24 @@ export function RealityRoom({ room }: { room: RoomKey }) {
     await refresh(); setBusy(false);
   }
 
-  async function authorizeRover(id: string) {
-    if (!supabase) return;
-    const { error } = await supabase.from("rovers").update({ status: "blocked", result: { state: "blocked", reason: "No external execution adapter is configured. The objective is saved and awaiting a connected, authorized capability." } }).eq("id", id).eq("status", "proposed");
-    setMessage(error ? "The task could not be updated." : "Authorization recorded; execution is blocked until a real capability is connected.");
-    await refresh();
+  async function runRover(id: string) {
+    if (!supabase || busy) return;
+    setBusy(true); setMessage("ROVER is working on a bounded in-reality plan…");
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      const token = session.session?.access_token;
+      if (!token) throw new Error("Sign in before authorizing a ROVER.");
+      const response = await fetch("/api/rovers/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ roverId: id }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The ROVER could not complete this task.");
+      setMessage("ROVER completed an execution brief and saved its artifact to the task.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "The ROVER task could not run.");
+    } finally { await refresh(); setBusy(false); }
   }
 
   return <main className={styles.room}>
@@ -140,7 +153,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
 
       <div className={styles.records}>
         {room === "memory" ? memories.length ? memories.map(m => <article key={m.id} className={styles.record}><div><span className={styles.recordType}>{m.kind} / {m.source}</span><p>{m.content}</p><small>{new Date(m.occurred_at).toLocaleString()}</small></div><button className={styles.delete} onClick={() => void removeMemory(m.id)} aria-label="Delete memory"><Trash2 size={15}/></button></article>) : <Empty text={email ? "No cloud memories have been recorded yet." : "Sign in to inspect cloud memories. Device thoughts remain on the main reality."}/> : null}
-        {room === "agents" ? rovers.length ? rovers.map(r => <article key={r.id} className={styles.record}><div><span className={styles.recordType}>ROVER / {r.status.toUpperCase()}</span><p>{r.objective}</p>{r.result && <small>{r.result.reason || JSON.stringify(r.result)}</small>}</div>{r.status === "proposed" && <button className={styles.smallAction} onClick={() => void authorizeRover(r.id)}>AUTHORIZE</button>}</article>) : <Empty text={email ? "No ROVER tasks yet. Propose a bounded objective above." : "Sign in to create durable ROVER tasks."}/> : null}
+        {room === "agents" ? rovers.length ? rovers.map(r => <article key={r.id} className={styles.record}><div><span className={styles.recordType}>ROVER / {r.status.toUpperCase()}</span><p>{r.objective}</p>{r.result && <small>{r.result.reason || JSON.stringify(r.result)}</small>}</div>{(r.status === "proposed" || r.status === "authorized") && <button className={styles.smallAction} disabled={busy} onClick={() => void runRover(r.id)}>AUTHORIZE &amp; RUN</button>}</article>) : <Empty text={email ? "No ROVER tasks yet. Propose a bounded objective above." : "Sign in to create durable ROVER tasks."}/> : null}
         {room === "effect" ? events.length ? events.map(e => <article key={e.id} className={styles.record}><div><span className={styles.recordType}>{e.type}</span><p>{JSON.stringify(e.payload)}</p><small>{new Date(e.created_at).toLocaleString()}</small></div></article>) : <Empty text="No recorded events yet. As thoughts are entered and connections are created, their trace appears here."/> : null}
         {["now","next","projects","intelligence","learning"].includes(room) ? entities.length ? entities.map(e => <article key={e.id} className={styles.record}><div><span className={styles.recordType}>{e.kind.toUpperCase()} / SALIENCE {Math.round(e.salience * 100)}%</span><p>{e.label}</p><small>{e.summary}</small></div></article>) : <Empty text="This space is quiet. Bring a thought into ELDRAVEN and it will take form here."/> : null}
       </div>
