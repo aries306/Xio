@@ -3,17 +3,34 @@
 ## Phase 1 — scaffold + intake-to-world spine
 **Status:** IN PROGRESS — not proven.
 
-- [x] Repository and deployment configuration audited.
-- [x] Existing Cloudflare branch isolated in a new working branch.
-- [ ] Correct Next.js application is the deployed application (current Pages root config still serves legacy static files).
-- [ ] Approved R3F / Drei / Zustand / Tailwind stack installed and build-verified.
-- [ ] TESSERA schema created with per-user RLS and pgvector.
-- [ ] AETHREN intake gateway and offline deterministic fallback implemented.
-- [ ] One sentence persists as an entity and appears as a spatial object after refresh.
-- [ ] Desktop/mobile renderer draw-call counts measured.
-- [ ] Gemini-key-absent behavior verified.
-- [ ] Supabase-unavailable local continuity verified.
+### Done
+- [x] Audited the repository and separated the new work from the existing Pages deployment.
+- [x] Created `phase1-eldraven-foundation` from `noctharis-eldraven-cloudflare`.
+- [x] Added `AGENTS.md` with the project constitution.
+- [x] Added the approved Next.js / TypeScript / R3F / Drei / Zustand / Zod / Tailwind / OpenNext dependencies and config.
+- [x] Added the first R3F world: a Points-based starfield, central presence, salience-scaled entity objects, selection, and a STATIC fallback.
+- [x] Added Zustand local persistence for entities, edges, and pending intake.
+- [x] Added AETHREN typed contracts, provider fallback chain, retry handling, and deterministic offline extraction.
+- [x] Added `POST /api/aethren/intake` with authenticated Supabase persistence and a local fallback.
+- [x] Applied the additive ELDRAVEN schema to the existing Supabase Free project. Confirmed the seven tables exist with RLS enabled and pgvector 0.8.2 installed. Older Zuna tables were not changed.
+- [x] Created a separate Cloudflare Worker and connected Workers Builds to this branch.
+- [x] Added the Supabase URL and publishable key as non-secret runtime configuration. No service-role key or paid AI key is committed.
 
-**Known current state:** the repository contains a legacy root HTML/JS application and a separate Next.js app. Cloudflare Pages is configured with the repository root as static output. The current Next.js landing scene is CSS artwork, not React Three Fiber. Existing database tables are from an older Zuna implementation and are not the ELDRAVEN schema. No Phase 1 acceptance test has yet been observed.
+### Partial
+- [ ] Offline local persistence works in code, but queued-write replay has not been browser-tested.
+- [ ] Provider chain is implemented for Gemini, Groq, OpenRouter, and SambaNova when keys are supplied; no provider key has been configured or live-tested. Deterministic offline mode is available.
+- [ ] Auth flow uses Supabase email OTP links, but email delivery and callback behavior have not been browser-tested.
+- [ ] Renderer fallback is implemented, but FULL / REDUCED / STATIC transitions and draw-call limits have not been measured.
 
-**Cost constraint:** Supabase organization is currently on the Free plan. Existing project is active and healthy. Use additive schema changes only; do not delete or rewrite existing tables. No paid resources or card-required services may be enabled.
+### Unknown / not yet proven
+- [ ] Cloudflare Workers Build and deployment result.
+- [ ] Live worker URL and browser rendering.
+- [ ] Entity and edge rows created for a real signed-in user.
+- [ ] Refresh restores the same cloud-backed entity.
+- [ ] Desktop and mobile renderer call counts.
+- [ ] Supabase outage behavior under actual network failure.
+- [ ] Gemini-key-absent behavior in the deployed Worker.
+
+**Cost:** Supabase organization verified as Free. Cloudflare Worker uses the standard Workers usage model; no paid resource was provisioned. Free quotas and inactivity limits still apply.
+
+**Current separation:** the old Pages project remains untouched. The new Worker is a separate runtime. A successful build/deploy will not count as feature verification.
