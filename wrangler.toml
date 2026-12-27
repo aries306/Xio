@@ -1,11 +1,12 @@
-name = "noctharis-eldraven"
+name = "noctharis-eldraven-runtime"
+main = ".open-next/worker.js"
+upload_source_maps = true
 compatibility_date = "2026-12-27"
-pages_build_output_dir = "."
+compatibility_flags = ["nodejs_compat"]
 
-[[d1_databases]]
-binding = "DB"
-database_name = "noctharis-tessera"
-database_id = "f257edad-3a8a-4b62-ab43-965104cb6bba"
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
 
-[ai]
-binding = "AI"
+[observability]
+enabled = true
