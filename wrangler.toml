@@ -1,0 +1,11 @@
+name = "noctharis-eldraven"
+compatibility_date = "2026-12-27"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noctharis-tessera"
+database_id = "f257edad-3a8a-4b62-ab43-965104cb6bba"
+
+[ai]
+binding = "AI"
