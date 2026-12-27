@@ -5,10 +5,12 @@ const starters = /^(?:i want to|i'd like to|i would like to|i need to|i'm trying
 
 export function offlineIntake(text: string): IntakePlan {
   const sentence = clean(text.split(/(?<=[.!?])\s+/)[0] || text);
-  const main = clean(sentence.replace(starters, "").replace(/[.!?]+$/, ""));
   const relationMatch = sentence.match(/\b(?:so that|in order to|so i can|so we can|that helps|to help|which helps|for)\s+(.+)$/i);
   const andMatch = sentence.match(/\b(?:and|while)\s+(.+)$/i);
-  const secondaryRaw = relationMatch?.[1] || andMatch?.[1] || "";
+  const relationship = relationMatch || andMatch;
+  const primaryRaw = relationship ? sentence.slice(0, relationship.index) : sentence;
+  const main = clean(primaryRaw.replace(starters, "").replace(/[.!?]+$/, ""));
+  const secondaryRaw = relationship?.[1] || "";
   const primaryLabel = (main || sentence).slice(0, 120);
   const primaryKind = /\b(build|create|launch|start|make|develop|design|open)\b/i.test(sentence) ? "project" : /\b(goal|achieve|improve|become|learn)\b/i.test(sentence) ? "goal" : "idea";
   const entities: IntakePlan["entities"] = [{
