@@ -46,9 +46,33 @@ export function EldravenEntry() {
       setUserEmail(session?.user.email || null);
       if (session?.user) void loadRemote(session.access_token);
     });
+    let syncTimer: number | undefined;
+    const refreshFromCloud = () => {
+      window.clearTimeout(syncTimer);
+      syncTimer = window.setTimeout(() => {
+        void supabase.auth.getSession().then(({ data }) => {
+          if (data.session?.access_token) void loadRemote(data.session.access_token);
+        });
+      }, 180);
+    };
+    const realtime = supabase.channel("eldraven-reality-continuity")
+      .on("postgres_changes", { event: "*", schema: "public", table: "entities" }, refreshFromCloud)
+      .on("postgres_changes", { event: "*", schema: "public", table: "edges" }, refreshFromCloud)
+      .on("postgres_changes", { event: "*", schema: "public", table: "memories" }, refreshFromCloud)
+      .on("postgres_changes", { event: "*", schema: "public", table: "rovers" }, refreshFromCloud)
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, refreshFromCloud)
+      .subscribe();
     const onOnline = () => { void supabase.auth.getSession().then(({ data }) => { if (data.session?.access_token) void loadRemote(data.session.access_token); }); };
     window.addEventListener("online", onOnline);
-    return () => { alive = false; window.removeEventListener("online", onOnline); listener.subscription.unsubscribe(); recognitionRef.current?.stop(); window.speechSynthesis?.cancel(); };
+    return () => {
+      alive = false;
+      window.clearTimeout(syncTimer);
+      window.removeEventListener("online", onOnline);
+      listener.subscription.unsubscribe();
+      void supabase.removeChannel(realtime);
+      recognitionRef.current?.stop();
+      window.speechSynthesis?.cancel();
+    };
   }, [supabase]);
 
   useEffect(() => {
@@ -124,6 +148,7 @@ export function EldravenEntry() {
     const speechWindow = window as SpeechWindow;
     const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!Recognition) { setNotice("Voice input is not supported in this browser. You can still bring a thought by typing."); return; }
+    window.speechSynthesis?.cancel();
     const recognition = new Recognition();
     recognition.lang = navigator.language || "en-US";
     recognition.interimResults = true;
