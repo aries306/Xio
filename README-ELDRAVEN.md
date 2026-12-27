@@ -9,15 +9,15 @@ This isolated branch is the NOCTHARIS / ELDRAVEN Cloudflare implementation. It d
 - Smooth camera focus transition toward selected thought objects.
 - Same-origin Pages Worker API, D1 persistence and Workers AI responses.
 - Account registration/sign-in, bearer sessions, TESSERA memories, spatial nodes, graph edges, projects, Rover tasks and conversation history.
-- Browser speech recognition and speech synthesis where supported.
+- Browser speech recognition with silence-based automatic turn submission (browser speech engine supplies endpointing; this is not server-side VAD or full-duplex streaming).\n- Periodic D1 state refresh while the app is visible, supporting cross-device updates when a session is active.\n- Relevance-ranked memory context for chat using weighted lexical overlap; this is an interim retrieval improvement, not vector embeddings.
 
 ## Next development cycle
 
 1. **Environmental immersion:** deepen volumetric/nebula shaders, richer particle layers, interaction choreography, camera easing and accessibility/performance controls. Current work is the first reactive-scene increment, not the final environment.
 2. **Conversational voice:** design a secure real-time audio session with WebSocket transport, interruption handling and VAD. Current voice remains browser speech recognition plus speech synthesis; it is not full duplex.
-3. **Semantic TESSERA:** generate embeddings with Workers AI and retrieve related memories by vector similarity. Cloudflare's documented embedding model is `@cf/baai/bge-base-en-v1.5` (768 dimensions). Evaluate whether Cloudflare Vectorize fits the no-paid-services constraint before provisioning it; a small D1-backed prototype can be evaluated first.
-4. **ROVERS:** add scoped tool permissions, explicit user approvals for external side effects, durable task state and event-driven progress. Rovers currently provide bounded AI-assisted planning/research text and do not execute external actions.
-5. **Synchronization and QA:** validate D1-backed cross-session state, session expiry and multi-device behavior; test desktop/mobile layouts, microphone permission paths, reconnects and browser compatibility.
+3. **Semantic TESSERA:** the current increment ranks stored memories by relevance to the current message using weighted term overlap. True vector embeddings and semantic similarity are still outstanding. Do not provision paid Vectorize or invoke potentially billable embedding inference without confirming a zero-cost allowance.
+4. **ROVERS:** tasks are persisted in D1 and can be retrieved from the authenticated queue endpoint. The current Rover still returns bounded AI-assisted planning/research text synchronously; it does not yet run background jobs, stream live progress, or execute external APIs. Add scoped read-only integrations and explicit approval gates before side effects.
+5. **Synchronization and QA:** the visible app now refreshes D1-backed state periodically and on tab return. Cross-session persistence is implemented at the API/data layer, but multi-device behavior, session expiry, mobile layouts, microphone permission paths and browser compatibility still require live browser QA.
 
 ## Runtime and account notes
 
