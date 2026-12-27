@@ -1,2 +1,5 @@
-import HomePage from "../pages/_index";
-export default function Page(){ return <HomePage />; }
+import { EldravenEntry } from "../components/eldraven/EldravenEntry";
+
+export default function Page() {
+  return <EldravenEntry />;
+}

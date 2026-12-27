@@ -21,7 +21,7 @@ export function CommandView({ view }: { view: ViewKey }) {
   return <SiteShell active={view} eyebrow={c.eyebrow} title={c.title} description={c.description}>
     <div className={styles.metricGrid}>{c.metrics.map((m) => <Metric key={m[0]} label={m[0]} value={m[1]} detail={m[2]} />)}</div>
     <SectionTitle index="01" title={view === "now" ? "Signals in context" : "Working surface"} note="Nothing here is treated as more certain than its evidence allows." />
-    <div className={styles.cardGrid}>{c.cards.map((card) => <SignalCard key={card[1]} eyebrow={card[0]} title={card[1]} body={card[2]} tag={card[3]} action={card[4]} />)}</div>
+    <div className={styles.cardGrid}>{c.cards.map((card) => <SignalCard key={card[1]} eyebrow={card[0]} title={card[1]} body={card[2]} tag={card[3]} action={card[4]} href={view === "now" ? ["/intelligence","/memory","/next"][c.cards.indexOf(card)] : view === "next" ? ["/projects","/memory","/intelligence"][c.cards.indexOf(card)] : view === "projects" ? ["/intelligence","/memory","/next"][c.cards.indexOf(card)] : view === "memory" ? ["/intelligence","/projects","/next"][c.cards.indexOf(card)] : view === "intelligence" ? ["/memory","/learning","/next"][c.cards.indexOf(card)] : view === "agents" ? ["/intelligence","/next","/effect"][c.cards.indexOf(card)] : view === "learning" ? ["/memory","/intelligence","/next"][c.cards.indexOf(card)] : ["/projects","/memory","/next"][c.cards.indexOf(card)]} />)}</div>
     <SectionTitle index="02" title="Activity" note="A traceable record of what moved, changed, or is waiting." />
     <div className={styles.timeline}>
       <TimelineRow time="Just now" title="Context refreshed" body="The current working context was re-evaluated before surfacing these signals." status="active" />

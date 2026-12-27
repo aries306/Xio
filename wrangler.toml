@@ -1,0 +1,18 @@
+name = "noctharis-eldraven-runtime"
+main = ".open-next/worker.js"
+upload_source_maps = true
+compatibility_date = "2026-12-27"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+
+[vars]
+NODE_ENV = "production"
+NEXT_PUBLIC_SUPABASE_URL = "https://dormtqtajujiyvynnqzs.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_prVHsCEfn2Sf2czyNpgw1Q_TH-RhbdZ"
