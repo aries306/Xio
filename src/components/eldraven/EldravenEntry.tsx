@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight, AudioLines, LockKeyhole, Mic, MicOff, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { EldravenWorld } from "./EldravenWorld";
 import { getSupabaseBrowserClient } from "../../lib/supabase/browser";
@@ -21,6 +22,11 @@ export function EldravenEntry() {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [listening, setListening] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState("");
+  const [introOpen, setIntroOpen] = useState(false);
+  const [introStarted, setIntroStarted] = useState(false);
+  const [introLine, setIntroLine] = useState("There you are!!");
+  const voiceTimerRef = useRef<number | null>(null);
+  const introTimersRef = useRef<number[]>([]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const supabase = getSupabaseBrowserClient();
@@ -101,7 +107,7 @@ export function EldravenEntry() {
     setAuthMessage(error ? error.message : "A sign-in link is on its way. Open it on this device to sync your reality.");
   }
 
-  function toggleListening() {
+  async function sendVoiceThought(text: string) {\n    if (!text.trim() || busy) return;\n    setDraft(""); setNotice(""); setBusy(true); setActivity("thinking");\n    try {\n      const session = supabase ? (await supabase.auth.getSession()).data.session : null;\n      await submitIntake(text.trim(), session?.access_token);\n    } catch (error) {\n      setNotice(error instanceof Error ? error.message : "The voice connection was interrupted.");\n      useRealityStore.getState().queueIntake(text.trim());\n    } finally { setBusy(false); setActivity("idle"); }\n  }\n\n  function toggleListening() {
     if (listening) { recognitionRef.current?.stop(); setListening(false); return; }
     const speechWindow = window as SpeechWindow;
     const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
@@ -163,7 +169,7 @@ export function EldravenEntry() {
 
     <footer className="reality-footer"><span>NOT A PLACE TO VISIT. A REALITY TO ENTER.</span><span>VEA · YOUR CONVERSATIONAL PRESENCE</span></footer>
 
-    {authOpen && <div className="arrival-auth" role="dialog" aria-modal="true" aria-label="Sync your reality">
+    {introOpen && <div className="arrival-intro" role="dialog" aria-modal="true" aria-label="ELDRAVEN arrival"><div className="intro-star"/><div className="intro-copy"><span className="arrival-kicker">NOCTHARIS / ELDRAVEN</span><h2>{introLine}</h2>{!introStarted ? <button onClick={() => { setIntroStarted(true); const lines = ["There you are!!", "You are finally here!", "I’ve been waiting for you to arrive.", "Welcome.", "What’s on your mind?", "Let’s see… what could it become?"]; const pauses = [0, 3300, 6900, 11600, 15700, 20500]; lines.forEach((line, index) => { const timer = window.setTimeout(() => { setIntroLine(line); if (window.speechSynthesis) { const utterance = new SpeechSynthesisUtterance(line); utterance.rate = index < 3 ? 0.88 : 0.94; utterance.pitch = 1.02; window.speechSynthesis.speak(utterance); } }, pauses[index]); introTimersRef.current.push(timer); }); const finish = window.setTimeout(() => { setIntroOpen(false); try { localStorage.setItem("eldraven-arrival-complete", "1"); } catch {} }, 26000); introTimersRef.current.push(finish); }}>ENTER ELDRAVEN <ArrowUpRight size={16}/></button> : <p>The reality is taking shape around you.</p>}<button className="intro-skip" onClick={() => { introTimersRef.current.forEach(window.clearTimeout); window.speechSynthesis?.cancel(); setIntroOpen(false); try { localStorage.setItem("eldraven-arrival-complete", "1"); } catch {} }}>SKIP ARRIVAL</button></div></div>}\n\n    {authOpen && <div className="arrival-auth" role="dialog" aria-modal="true" aria-label="Sync your reality">
       <div className="auth-atmosphere"/>
       <button className="auth-close" onClick={() => setAuthOpen(false)} aria-label="Close sign in">×</button>
       <div className="auth-content"><span className="arrival-kicker"><LockKeyhole size={12}/> CONTINUITY ACROSS DEVICES</span><h2>Keep what<br/><em>you discover.</em></h2><p>One link. Your reality follows you.</p>
