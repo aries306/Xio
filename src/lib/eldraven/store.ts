@@ -36,7 +36,7 @@ export const useRealityStore = create<RealityState>()(persist((set) => ({
     entities: [...state.entities.filter(old => !entities.some(next => next.id === old.id)), ...entities],
     edges: [...state.edges.filter(old => !edges.some(next => next.id === old.id)), ...edges],
   })),
-  queueIntake: text => set(state => ({ pending: [...state.pending, { text, queued_at: new Date().toISOString() }] })),
+  queueIntake: text => set(state => state.pending.some(item => item.text === text) ? state : ({ pending: [...state.pending, { text, queued_at: new Date().toISOString() }] })),
   removeQueued: text => set(state => ({ pending: state.pending.filter(item => item.text !== text) })),
   select: selectedId => set({ selectedId }),
   setActivity: activity => set({ activity }),
