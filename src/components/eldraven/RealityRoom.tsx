@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { ArrowLeft, ArrowUpRight, BrainCircuit, Compass, FolderKanban, GitBranch, Orbit, Radio, Sparkles, Trash2, WandSparkles } from "lucide-react";
 import { EldravenWorld } from "./EldravenWorld";
 import { getSupabaseBrowserClient } from "../../lib/supabase/browser";
@@ -65,7 +66,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
   const entities = useMemo(() => room === "projects" ? localEntities.filter(e => e.kind === "project") : room === "learning" ? localEntities.filter(e => e.kind === "goal" || e.kind === "memory") : localEntities, [localEntities, room]);
   const links = rooms.filter(r => r.key !== room);
 
-  async function addMemory(event: React.FormEvent) {
+  async function addMemory(event: FormEvent) {
     event.preventDefault();
     const text = memoryDraft.trim();
     if (!text || !supabase) return;
