@@ -3,7 +3,7 @@
 Last updated: 2026-12-27
 
 ## Phase 1 — foundation and intake-to-world spine
-**Code:** implemented. **Deployment:** earlier foundation version deployed successfully. **Latest changes:** awaiting a clean build. **User acceptance:** not observed.
+**Code:** implemented. **Deployment:** foundation build `92a64f10-7857-495b-8870-2f3f09f88faf` completed successfully on 2026-12-27 and deployed to the Worker URL below. **User acceptance:** not observed.
 
 - Next.js App Router, strict TypeScript, React Three Fiber, Zustand, Zod, Tailwind, OpenNext, Cloudflare Worker.
 - Supabase Free project has the ELDRAVEN tables, RLS policies, and pgvector extension.
@@ -49,14 +49,15 @@ Last updated: 2026-12-27
 **Code:** partial.
 - Room-style routes exist for Now, Next, Projects, TESSERA, Knowledge, ROVERS, Learning, and Outcomes.
 - Rooms share the same starfield/3D reality and live entity/edge state.
-- Main entry listens for Supabase Realtime entity/edge changes; rooms read actual Supabase memories, ROVERS, and events.
-- Still missing: full cross-device subscription in every room, profiles/preferences persistence, shared camera position, and measured under-three-second sync.
+- Main entry now subscribes to Supabase Realtime changes for entities, edges, memories, ROVERS, and profiles; rooms subscribe to memories, ROVERS, events, and entities.
+- Voice input now cancels ongoing speech synthesis when listening begins, improving interruption behavior.
+- Still missing: profiles/preferences editing and persistence, shared camera position, and measured under-three-second sync across two real devices.
 
 ## Deployment and cost
 - Separate Worker: `noctharis-eldraven-runtime`.
 - Worker URL: https://noctharis-eldraven-runtime.rieza902.workers.dev
-- A prior foundation commit deployed successfully. A later build exposed literal escaped newlines in newly edited source files; those have been repaired and a new build was submitted.
-- Latest build at time of this update is queued; no clean build has yet been confirmed for the latest source.
+- Build `92a64f10-7857-495b-8870-2f3f09f88faf` succeeded and deployed version `3f6a0369-053d-486e-b0c5-e3fa53554aba` to https://noctharis-eldraven-runtime.rieza902.workers.dev.
+- Subsequent Realtime/voice-interruption source changes are committed but require a fresh deployment and browser verification.
 - Supabase organization is Free. No paid resource was provisioned. Optional AI providers require free-tier API keys supplied by the owner; no paid key has been added.
 - The old Pages project remains untouched.
 
