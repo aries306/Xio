@@ -63,7 +63,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
     if (m.data) setMemories(m.data);
     if (r.data) setRovers(r.data);
     if (e.data) setEvents(e.data);
-    if (p.data) { setPresenceName(p.data.presence_name || "VEA"); setMotionLevel(p.data.motion_level || "full"); }
+    if (p.data) { setPresenceName(p.data.presence_name || "VEA"); setMotionLevel(p.data.motion_level || "full"); useRealityStore.getState().setRenderer(0, (p.data.motion_level || "full").toUpperCase() as "FULL" | "REDUCED" | "STATIC"); }
     if (m.error || r.error || e.error) setMessage("Some cloud records could not be loaded. Local reality remains available.");
   }
   useEffect(() => {
