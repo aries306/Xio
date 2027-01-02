@@ -37,13 +37,13 @@ function Starfield({ mobile }: { mobile: boolean }) {
   </points>;
 }
 
-function EntityObject({ entity, index }: { entity: RealityEntity; index: number }) {
+function EntityObject({ entity, index, reduced }: { entity: RealityEntity; index: number; reduced: boolean }) {
   const selected = useRealityStore(state => state.selectedId === entity.id);
   const activity = useRealityStore(state => state.activity);
   const [x, y, z] = hashPosition(entity.id || String(index));
   const size = 0.12 + Math.max(0, Math.min(1, entity.salience)) * 0.22;
   const color = entity.kind === "goal" ? "#83e8df" : entity.kind === "project" ? "#b9a0ff" : "#a4b7ff";
-  return <Float speed={activity === "idle" ? 0 : 1.15} rotationIntensity={activity === "idle" ? 0 : 0.18} floatIntensity={activity === "idle" ? 0 : 0.14}>
+  return <Float speed={activity === "idle" ? 0 : reduced ? 0.4 : 1.15} rotationIntensity={activity === "idle" ? 0 : reduced ? 0.05 : 0.18} floatIntensity={activity === "idle" ? 0 : reduced ? 0.04 : 0.14}>
     <group position={[x, y, z]}>
       <mesh onClick={() => useRealityStore.getState().select(entity.id)}>
         <icosahedronGeometry args={[size * (selected ? 1.3 : 1), 2]}/>
@@ -127,7 +127,7 @@ function SceneContents({ mobile, reduced, entities, edges }: { mobile: boolean; 
     <Starfield mobile={mobile}/>
     <PresenceCore/>
     {edges.map(edge => <EdgeLink key={edge.id} edge={edge} entities={entities}/>)}
-    {entities.map((entity, index) => <EntityObject key={entity.id} entity={entity} index={index}/>)}
+    {entities.map((entity, index) => <EntityObject key={entity.id} entity={entity} index={index} reduced={reduced}/>)}
     <Sparkles count={reduced ? (mobile ? 18 : 32) : (mobile ? 35 : 70)} scale={[12, 8, 12]} size={1.2} speed={reduced ? 0 : 0.08} opacity={0.28} color="#7f8cff"/>
   </>;
 }
@@ -135,6 +135,7 @@ function SceneContents({ mobile, reduced, entities, edges }: { mobile: boolean; 
 export function EldravenWorld() {
   const entities = useRealityStore(state => state.entities);
   const edges = useRealityStore(state => state.edges);
+  const selectedId = useRealityStore(state => state.selectedId);
   const [mobile, setMobile] = useState(false);
   const [tier, setTier] = useState<"FULL" | "REDUCED" | "STATIC">("FULL");
   useEffect(() => {
@@ -144,6 +145,16 @@ export function EldravenWorld() {
     return () => query.removeEventListener("change", update);
   }, []);
   useEffect(() => { useRealityStore.getState().setRenderer(0, tier); }, [tier]);
+  const visibleEntities = useMemo(() => {
+    const limit = mobile ? 32 : 72;
+    const ranked = [...entities].sort((a, b) => b.salience - a.salience);
+    const visible = ranked.slice(0, limit);
+    const selected = entities.find(entity => entity.id === selectedId);
+    if (selected && !visible.some(entity => entity.id === selected.id)) visible[visible.length - 1] = selected;
+    return visible;
+  }, [entities, mobile, selectedId]);
+  const visibleIds = useMemo(() => new Set(visibleEntities.map(entity => entity.id)), [visibleEntities]);
+  const visibleEdges = useMemo(() => edges.filter(edge => visibleIds.has(edge.from_id) && visibleIds.has(edge.to_id)).slice(0, mobile ? 24 : 60), [edges, mobile, visibleIds]);
   if (tier === "STATIC") return <div className="world-static" aria-label="Interactive reality view">
     <div className="static-core"/>{entities.map((entity, index) => <button key={entity.id} className="static-entity" style={{ left: `${50 + Math.sin(index * 2.4) * (18 + index * 1.5)}%`, top: `${50 + Math.cos(index * 2.1) * (13 + index * 1.2)}%` }} onClick={() => useRealityStore.getState().select(entity.id)}>{entity.label}</button>)}
   </div>;
@@ -151,7 +162,7 @@ export function EldravenWorld() {
     <Canvas dpr={mobile || tier !== "FULL" ? [1, 1] : [1, 1.5]} camera={{ position: [0, 0, 10], fov: 47 }} gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }} onCreated={({ gl }) => useRealityStore.getState().setRenderer(gl.info.render.calls, tier)} fallback={<div className="world-static"><div className="static-core"/></div>}>
       <Suspense fallback={null}>
         <PerformanceMonitor flipflops={3} onDecline={() => setTier("REDUCED")} onIncline={() => setTier("FULL")} onFallback={() => setTier("STATIC")}/>
-        <SceneContents mobile={mobile} reduced={tier !== "FULL"} entities={entities} edges={edges}/>
+        <SceneContents mobile={mobile} reduced={tier !== "FULL"} entities={visibleEntities} edges={visibleEdges}/>
       </Suspense>
     </Canvas>
     <div className="world-vignette" aria-hidden="true"/>
