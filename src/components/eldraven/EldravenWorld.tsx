@@ -6,6 +6,20 @@ import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { RealityEntity, useRealityStore } from "../../lib/eldraven/store";
 
+type RoomKey = "now" | "next" | "projects" | "memory" | "intelligence" | "agents" | "learning" | "effect" | "identity";
+type RoomTheme = { core: string; aura: string; ring: string; stars: string; fog: string };
+const roomThemes: Record<RoomKey, RoomTheme> = {
+  now: { core: "#d4e1ff", aura: "#7669d9", ring: "#8fe7ed", stars: "#b7c9ff", fog: "#050711" },
+  next: { core: "#c5fff3", aura: "#168e9b", ring: "#8fe7d7", stars: "#9dd9e7", fog: "#041014" },
+  projects: { core: "#e3d4ff", aura: "#8159c9", ring: "#b4a0ff", stars: "#c8b9ff", fog: "#0b0717" },
+  memory: { core: "#f1d8ff", aura: "#9955c9", ring: "#e0a7ff", stars: "#d6b7ff", fog: "#100719" },
+  intelligence: { core: "#c8f5ff", aura: "#287da9", ring: "#80e7ff", stars: "#a7dfff", fog: "#04101a" },
+  agents: { core: "#ffe6c9", aura: "#b66b32", ring: "#ffd08f", stars: "#e7c39e", fog: "#130b06" },
+  learning: { core: "#d9ffe4", aura: "#398b68", ring: "#a6f2bd", stars: "#b8e8cf", fog: "#06120d" },
+  effect: { core: "#ffe0e5", aura: "#a44e73", ring: "#ff9db7", stars: "#e8b8cc", fog: "#140710" },
+  identity: { core: "#e2e5ff", aura: "#5b70b8", ring: "#b5c8ff", stars: "#c3d2ff", fog: "#070b18" },
+};
+
 function hashPosition(id: string): [number, number, number] {
   let hash = 2166136261;
   for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 16777619);
@@ -15,7 +29,7 @@ function hashPosition(id: string): [number, number, number] {
   return [Math.cos(a * Math.PI * 2) * radius, (b - 0.5) * 2.5, Math.sin(a * Math.PI * 2) * radius * 0.72];
 }
 
-function Starfield({ mobile }: { mobile: boolean }) {
+function Starfield({ mobile, color }: { mobile: boolean; color: string }) {
   const ref = useRef<THREE.Points>(null);
   const count = mobile ? 4200 : 16000;
   const positions = useMemo(() => {
@@ -33,7 +47,7 @@ function Starfield({ mobile }: { mobile: boolean }) {
   }, [count]);
   return <points ref={ref} frustumCulled={false}>
     <bufferGeometry><bufferAttribute attach="attributes-position" args={[positions, 3]}/></bufferGeometry>
-    <pointsMaterial color="#b7c9ff" size={0.018} sizeAttenuation transparent opacity={0.72} depthWrite={false}/>
+    <pointsMaterial color={color} size={0.018} sizeAttenuation transparent opacity={0.72} depthWrite={false}/>
   </points>;
 }
 
@@ -58,7 +72,7 @@ function EntityObject({ entity, index, reduced }: { entity: RealityEntity; index
   </Float>;
 }
 
-function PresenceCore() {
+function PresenceCore({ theme }: { theme: RoomTheme }) {
   const mesh = useRef<THREE.Mesh>(null);
   const activity = useRealityStore(state => state.activity);
   useFrame((_, delta) => {
@@ -69,17 +83,17 @@ function PresenceCore() {
   return <group position={[0, 0, 0]}>
     <mesh ref={mesh}>
       <icosahedronGeometry args={[0.78, 5]}/>
-      <meshPhysicalMaterial color="#c7d4ff" emissive="#7669d9" emissiveIntensity={activity === "idle" ? 0.7 : 1.65} roughness={0.12} metalness={0.12} transmission={0.18} thickness={0.6} clearcoat={1}/>
+      <meshPhysicalMaterial color={theme.core} emissive={theme.aura} emissiveIntensity={activity === "idle" ? 0.7 : 1.65} roughness={0.12} metalness={0.12} transmission={0.18} thickness={0.6} clearcoat={1}/>
     </mesh>
     <mesh>
       <sphereGeometry args={[1.02, 48, 48]}/>
-      <meshBasicMaterial color="#8d82ff" transparent opacity={0.055} side={THREE.BackSide}/>
+      <meshBasicMaterial color={theme.aura} transparent opacity={0.055} side={THREE.BackSide}/>
     </mesh>
     <mesh rotation={[Math.PI / 2.2, 0.1, 0]}>
       <torusGeometry args={[1.38, 0.008, 8, 160]}/>
-      <meshBasicMaterial color="#8fe7ed" transparent opacity={0.46}/>
+      <meshBasicMaterial color={theme.ring} transparent opacity={0.46}/>
     </mesh>
-    <pointLight color="#9b8cff" intensity={activity === "idle" ? 14 : 25} distance={9}/>
+    <pointLight color={theme.aura} intensity={activity === "idle" ? 14 : 25} distance={9}/>
   </group>;
 }
 
@@ -111,7 +125,7 @@ function FocusCamera({ entities }: { entities: RealityEntity[] }) {
   return null;
 }
 
-function SceneContents({ mobile, reduced, entities, edges }: { mobile: boolean; reduced: boolean; entities: RealityEntity[]; edges: { id: string; from_id: string; to_id: string; strength: number }[] }) {
+function SceneContents({ mobile, reduced, theme, entities, edges }: { mobile: boolean; reduced: boolean; theme: RoomTheme; entities: RealityEntity[]; edges: { id: string; from_id: string; to_id: string; strength: number }[] }) {
   const { gl } = useThree();
   const setRenderer = useRealityStore(state => state.setRenderer);
   const frames = useRef(0);
@@ -120,19 +134,20 @@ function SceneContents({ mobile, reduced, entities, edges }: { mobile: boolean; 
     if (frames.current % 45 === 0) setRenderer(gl.info.render.calls);
   });
   return <>
-    <color attach="background" args={["#050711"]}/>
-    <fog attach="fog" args={["#050711", 13, 36]}/>
+    <color attach="background" args={[theme.fog]}/>
+    <fog attach="fog" args={[theme.fog, 13, 36]}/>
     <ambientLight intensity={0.48}/>
     <directionalLight position={[3, 5, 4]} intensity={1.2} color="#c3d6ff"/>
-    <Starfield mobile={mobile}/>
-    <PresenceCore/>
+    <Starfield mobile={mobile} color={theme.stars}/>
+    <PresenceCore theme={theme}/>
     {edges.map(edge => <EdgeLink key={edge.id} edge={edge} entities={entities}/>)}
     {entities.map((entity, index) => <EntityObject key={entity.id} entity={entity} index={index} reduced={reduced}/>)}
-    <Sparkles count={reduced ? (mobile ? 18 : 32) : (mobile ? 35 : 70)} scale={[12, 8, 12]} size={1.2} speed={reduced ? 0 : 0.08} opacity={0.28} color="#7f8cff"/>
+    <Sparkles count={reduced ? (mobile ? 18 : 32) : (mobile ? 35 : 70)} scale={[12, 8, 12]} size={1.2} speed={reduced ? 0 : 0.08} opacity={0.28} color={theme.ring}/>
   </>;
 }
 
-export function EldravenWorld() {
+export function EldravenWorld({ room = "now" }: { room?: RoomKey }) {
+  const theme = roomThemes[room];
   const entities = useRealityStore(state => state.entities);
   const edges = useRealityStore(state => state.edges);
   const selectedId = useRealityStore(state => state.selectedId);
@@ -163,7 +178,7 @@ export function EldravenWorld() {
     <Canvas dpr={mobile || tier !== "FULL" ? [1, 1] : [1, 1.5]} camera={{ position: [0, 0, 10], fov: 47 }} gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }} onCreated={({ gl }) => useRealityStore.getState().setRenderer(gl.info.render.calls, tier)} fallback={<div className="world-static"><div className="static-core"/></div>}>
       <Suspense fallback={null}>
         <PerformanceMonitor flipflops={3} onDecline={() => setTier("REDUCED")} onIncline={() => setTier("FULL")} onFallback={() => setTier("STATIC")}/>
-        <SceneContents mobile={mobile} reduced={tier !== "FULL"} entities={visibleEntities} edges={visibleEdges}/>
+        <SceneContents mobile={mobile} reduced={tier !== "FULL"} theme={theme} entities={visibleEntities} edges={visibleEdges}/>
       </Suspense>
     </Canvas>
     <div className="world-vignette" aria-hidden="true"/>
