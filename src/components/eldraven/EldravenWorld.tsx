@@ -111,7 +111,7 @@ function FocusCamera({ entities }: { entities: RealityEntity[] }) {
   return null;
 }
 
-function SceneContents({ mobile, entities, edges }: { mobile: boolean; entities: RealityEntity[]; edges: { id: string; from_id: string; to_id: string; strength: number }[] }) {
+function SceneContents({ mobile, reduced, entities, edges }: { mobile: boolean; reduced: boolean; entities: RealityEntity[]; edges: { id: string; from_id: string; to_id: string; strength: number }[] }) {
   const { gl } = useThree();
   const setRenderer = useRealityStore(state => state.setRenderer);
   const frames = useRef(0);
@@ -126,13 +126,15 @@ function SceneContents({ mobile, entities, edges }: { mobile: boolean; entities:
     <directionalLight position={[3, 5, 4]} intensity={1.2} color="#c3d6ff"/>
     <Starfield mobile={mobile}/>
     <PresenceCore/>
+    {edges.map(edge => <EdgeLink key={edge.id} edge={edge} entities={entities}/>)}
     {entities.map((entity, index) => <EntityObject key={entity.id} entity={entity} index={index}/>)}
-    <Sparkles count={mobile ? 35 : 70} scale={[12, 8, 12]} size={1.2} speed={0.08} opacity={0.28} color="#7f8cff"/>
+    <Sparkles count={reduced ? (mobile ? 18 : 32) : (mobile ? 35 : 70)} scale={[12, 8, 12]} size={1.2} speed={reduced ? 0 : 0.08} opacity={0.28} color="#7f8cff"/>
   </>;
 }
 
 export function EldravenWorld() {
   const entities = useRealityStore(state => state.entities);
+  const edges = useRealityStore(state => state.edges);
   const [mobile, setMobile] = useState(false);
   const [tier, setTier] = useState<"FULL" | "REDUCED" | "STATIC">("FULL");
   useEffect(() => {
@@ -146,10 +148,10 @@ export function EldravenWorld() {
     <div className="static-core"/>{entities.map((entity, index) => <button key={entity.id} className="static-entity" style={{ left: `${50 + Math.sin(index * 2.4) * (18 + index * 1.5)}%`, top: `${50 + Math.cos(index * 2.1) * (13 + index * 1.2)}%` }} onClick={() => useRealityStore.getState().select(entity.id)}>{entity.label}</button>)}
   </div>;
   return <div className="eldraven-world">
-    <Canvas dpr={mobile ? [1, 1] : [1, 1.5]} camera={{ position: [0, 0, 10], fov: 47 }} gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }} onCreated={({ gl }) => useRealityStore.getState().setRenderer(gl.info.render.calls, tier)} fallback={<div className="world-static"><div className="static-core"/></div>}>
+    <Canvas dpr={mobile || tier !== "FULL" ? [1, 1] : [1, 1.5]} camera={{ position: [0, 0, 10], fov: 47 }} gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }} onCreated={({ gl }) => useRealityStore.getState().setRenderer(gl.info.render.calls, tier)} fallback={<div className="world-static"><div className="static-core"/></div>}>
       <Suspense fallback={null}>
         <PerformanceMonitor flipflops={3} onDecline={() => setTier("REDUCED")} onIncline={() => setTier("FULL")} onFallback={() => setTier("STATIC")}/>
-        <SceneContents mobile={mobile} entities={entities} edges={edges}/>
+        <SceneContents mobile={mobile} reduced={tier !== "FULL"} entities={entities} edges={edges}/>
       </Suspense>
     </Canvas>
     <div className="world-vignette" aria-hidden="true"/>
