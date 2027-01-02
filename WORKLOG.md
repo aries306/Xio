@@ -9,6 +9,8 @@ Last updated: 2027-01-02
 - HINTERLAND now draws persisted entity relationships and caps visible entities/edges to stay within the intended desktop/mobile draw-call budget; reduced renderer tier also lowers motion.
 - Browser voice input now uses continuous recognition with silence-based turn submission, cancels speech when the microphone starts, and speaks voice-turn replies. Voice/text provenance and assistant response events are persisted for authenticated sessions.
 - The Discovery & Knowledge route now uses the shared ELDRAVEN room experience rather than the legacy standalone intelligence workspace.
+- AETHREN now receives relevant TESSERA memories through pgvector similarity when embeddings are available, with a recent-memory fallback; the deterministic offline lane can surface only cautious lexical matches as possible connections.
+- Added an Identity & Presence room with persistent presence-name and motion preferences; the central reality restores those preferences on sign-in. The main entry now exposes all spaces through its navigation.
 - These source changes still need a successful build, a fresh Worker deployment, CI evidence, and real-browser acceptance. They are not marked complete.
 
 ## Phase 1 — foundation and intake-to-world spine
