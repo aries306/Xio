@@ -149,7 +149,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
   }
 
   return <main className={styles.room}>
-    <EldravenWorld />
+    <EldravenWorld room={room} />
     <div className={styles.shade} />
     <header className={styles.header}>
       <Link href="/" className={styles.brand}><span className={styles.orb}/><span><b>NOCTHARIS</b><small>ELDRAVEN</small></span></Link>
