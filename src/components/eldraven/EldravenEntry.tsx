@@ -189,9 +189,13 @@ export function EldravenEntry() {
       if (voiceTimerRef.current !== null) window.clearTimeout(voiceTimerRef.current);
       voiceTimerRef.current = null;
       setListening(false);
+      setActivity("idle");
       setNotice("Microphone access was interrupted. Check your browser permission and try again.");
     };
-    recognition.onend = () => setListening(false);
+    recognition.onend = () => {
+      setListening(false);
+      if (useRealityStore.getState().activity === "listening") setActivity("idle");
+    };
     recognitionRef.current = recognition;
     try { recognition.start(); setListening(true); setActivity("listening"); } catch { setNotice("The microphone could not start."); }
   }
