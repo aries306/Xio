@@ -11,7 +11,7 @@ export async function POST(request: Request) {
 
   const recallUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const recallKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const recallToken = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const recallToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   let recalledMemories: string[] = [];
   let recallEmbedding: string | null = null;
   if (recallUrl && recallKey && recallToken) {
