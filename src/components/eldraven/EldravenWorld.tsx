@@ -137,7 +137,8 @@ export function EldravenWorld() {
   const edges = useRealityStore(state => state.edges);
   const selectedId = useRealityStore(state => state.selectedId);
   const [mobile, setMobile] = useState(false);
-  const [tier, setTier] = useState<"FULL" | "REDUCED" | "STATIC">("FULL");
+  const tier = useRealityStore(state => state.rendererTier);
+  const setTier = (next: "FULL" | "REDUCED" | "STATIC") => useRealityStore.getState().setRenderer(0, next);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 720px)");
     const update = () => setMobile(query.matches);
