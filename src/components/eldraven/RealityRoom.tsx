@@ -11,6 +11,7 @@ import styles from "./RealityRoom.module.css";
 
 type RoomKey = "now" | "next" | "projects" | "memory" | "intelligence" | "agents" | "learning" | "effect" | "identity";
 type Row = Record<string, any>;
+type RoverRole = "research" | "discovery" | "organization" | "planning" | "execution" | "monitoring" | "problem-solving";
 const rooms: { key: RoomKey; label: string; icon: typeof Orbit; href: string }[] = [
   { key: "now", label: "The living reality", icon: Orbit, href: "/now" },
   { key: "next", label: "What comes next", icon: Compass, href: "/next" },
@@ -45,6 +46,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [task, setTask] = useState("");
+  const [roverRole, setRoverRole] = useState<RoverRole>("planning");
   const [memoryDraft, setMemoryDraft] = useState("");
   const [presenceName, setPresenceName] = useState("VEA");
   const [motionLevel, setMotionLevel] = useState<"full" | "reduced" | "static">("full");
@@ -122,7 +124,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
     setBusy(true);
     const { data: session } = await supabase.auth.getSession();
     if (!session.session) { setMessage("Sign in to create durable ROVER tasks."); setBusy(false); return; }
-    const { error } = await supabase.from("rovers").insert({ user_id: session.session.user.id, role: "planning", objective, status: "proposed" });
+    const { error } = await supabase.from("rovers").insert({ user_id: session.session.user.id, role: roverRole, objective, status: "proposed" });
     setMessage(error ? "The ROVER task could not be saved." : "Task proposed. It will not run until you authorize it.");
     if (!error) setTask("");
     await refresh(); setBusy(false);
@@ -168,7 +170,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
       {message && <div className={styles.notice}>{message}<button onClick={() => setMessage("")}>×</button></div>}
 
       {room === "memory" && <form className={styles.form} onSubmit={addMemory}><input value={memoryDraft} onChange={e => setMemoryDraft(e.target.value)} placeholder="A thought worth keeping…" maxLength={4000}/><button disabled={busy || !memoryDraft.trim()}><ArrowUpRight size={17}/></button></form>}
-      {room === "agents" && <form className={styles.form} onSubmit={proposeRover}><input value={task} onChange={e => setTask(e.target.value)} placeholder="Describe one bounded planning task for a ROVER…" maxLength={2000}/><button disabled={busy || !task.trim()}><ArrowUpRight size={17}/></button></form>}
+      {room === "agents" && <form className={styles.form} onSubmit={proposeRover}><select value={roverRole} onChange={e => setRoverRole(e.target.value as RoverRole)} aria-label="ROVER specialization"><option value="research">Research</option><option value="discovery">Discovery</option><option value="organization">Organization</option><option value="planning">Planning</option><option value="execution">Execution handoff</option><option value="monitoring">Monitoring</option><option value="problem-solving">Problem solving</option></select><input value={task} onChange={e => setTask(e.target.value)} placeholder="Give this ROVER an objective…" maxLength={2000}/><button disabled={busy || !task.trim()}><ArrowUpRight size={17}/></button></form>}
       {room === "identity" && <form className={styles.form} onSubmit={saveIdentity}><input value={presenceName} onChange={e => setPresenceName(e.target.value)} placeholder="Presence name" maxLength={40} aria-label="Presence name"/><select value={motionLevel} onChange={e => setMotionLevel(e.target.value as "full" | "reduced" | "static")} aria-label="Motion level"><option value="full">Full motion</option><option value="reduced">Reduced motion</option><option value="static">Static, interactive fallback</option></select><button disabled={busy || !presenceName.trim()}><ArrowUpRight size={17}/></button></form>}
 
       <div className={styles.records}>
