@@ -19,6 +19,7 @@ export function EldravenEntry() {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [presenceName, setPresenceName] = useState("VEA");
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [listening, setListening] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState("");
@@ -82,11 +83,16 @@ export function EldravenEntry() {
 
   async function loadRemote(token: string) {
     if (!supabase) return;
-    const [entityResult, edgeResult] = await Promise.all([
+    const [entityResult, edgeResult, profileResult] = await Promise.all([
       supabase.from("entities").select("id,kind,label,summary,salience,created_at").order("created_at", { ascending: false }).limit(250),
       supabase.from("edges").select("id,from_id,to_id,relation,strength,evidence").limit(500),
+      supabase.from("profiles").select("presence_name,motion_level").maybeSingle(),
     ]);
     if (entityResult.data) addIntake(entityResult.data as any, (edgeResult.data || []) as any);
+    if (profileResult.data) {
+      setPresenceName(profileResult.data.presence_name || "VEA");
+      useRealityStore.getState().setRenderer(0, (profileResult.data.motion_level || "full").toUpperCase() as "FULL" | "REDUCED" | "STATIC");
+    }
     const pending = useRealityStore.getState().pending.slice();
     for (const item of pending) {
       const result = await submitIntake(item.text, token);
@@ -220,7 +226,7 @@ export function EldravenEntry() {
     {selectedLabel && <div className="selected-entity"><span>IN THE REALITY</span><strong>{selectedLabel}</strong><button onClick={() => useRealityStore.getState().select(null)} aria-label="Close selected entity">×</button></div>}
 
     <section className="thought-zone">
-      {reply && <div className="thought-response"><span>THE PRESENCE</span><p>{reply}</p><button onClick={speakReply} aria-label="Speak response"><AudioLines size={15}/></button></div>}
+      {reply && <div className="thought-response"><span>{presenceName.toUpperCase()}</span><p>{reply}</p><button onClick={speakReply} aria-label="Speak response"><AudioLines size={15}/></button></div>}
       {notice && <div className="thought-notice">{notice}<button onClick={() => setNotice("")}>×</button></div>}
       <form className="thought-composer" onSubmit={sendThought}>
         <span className="composer-sigil">✳</span>
