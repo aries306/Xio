@@ -75,10 +75,12 @@ function EntityObject({ entity, index, reduced }: { entity: RealityEntity; index
 function PresenceCore({ theme }: { theme: RoomTheme }) {
   const mesh = useRef<THREE.Mesh>(null);
   const activity = useRealityStore(state => state.activity);
-  useFrame((_, delta) => {
-    if (!mesh.current || activity === "idle") return;
-    mesh.current.rotation.y += delta * 0.12;
-    mesh.current.rotation.z += delta * 0.06;
+  useFrame((state, delta) => {
+    if (!mesh.current) return;
+    const breath = 1 + Math.sin(state.clock.elapsedTime * 0.52) * 0.018;
+    mesh.current.scale.setScalar(breath);
+    mesh.current.rotation.y += delta * (activity === "idle" ? 0.012 : 0.12);
+    mesh.current.rotation.z += delta * (activity === "idle" ? 0.006 : 0.06);
   });
   return <group position={[0, 0, 0]}>
     <mesh ref={mesh}>
@@ -93,6 +95,15 @@ function PresenceCore({ theme }: { theme: RoomTheme }) {
       <torusGeometry args={[1.38, 0.008, 8, 160]}/>
       <meshBasicMaterial color={theme.ring} transparent opacity={0.46}/>
     </mesh>
+    <mesh rotation={[0.72, 0.18, 0.32]}>
+      <torusGeometry args={[1.64, 0.004, 6, 160]}/>
+      <meshBasicMaterial color={theme.core} transparent opacity={0.24}/>
+    </mesh>
+    <mesh rotation={[1.18, 0.42, -0.24]}>
+      <torusGeometry args={[1.9, 0.003, 6, 160]}/>
+      <meshBasicMaterial color={theme.aura} transparent opacity={0.2}/>
+    </mesh>
+    <Sparkles count={18} scale={[1.9, 1.9, 1.9]} size={1.4} speed={0.12} opacity={0.5} color={theme.ring}/>
     <pointLight color={theme.aura} intensity={activity === "idle" ? 14 : 25} distance={9}/>
   </group>;
 }
