@@ -5,6 +5,7 @@ export const RelationSchema = z.enum(["supports","blocks","part_of","about","dec
 
 export const IntakeInputSchema = z.object({
   text: z.string().trim().min(1).max(4000),
+  channel: z.enum(["text", "voice"]).default("text"),
 });
 
 export const EntityDraftSchema = z.object({
