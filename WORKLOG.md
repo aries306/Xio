@@ -7,6 +7,7 @@ Last updated: 2027-01-02
 - Restored explicit `test` and `typecheck` package scripts for the repository CI workflow; Node 24 test execution uses native TypeScript stripping.
 - Added tested bearer-token parsing for ROVER execution and corrected the route to use it.
 - HINTERLAND now draws persisted entity relationships and caps visible entities/edges to stay within the intended desktop/mobile draw-call budget; reduced renderer tier also lowers motion.
+- Room-specific cosmic color fields and a softly breathing, layered-orbit central presence are deployed. ROVERS now offer seven specialized roles (research, discovery, organization, planning, execution handoff, monitoring, problem-solving) with role-specific bounded artifacts; external actions are still not executed.
 - Browser voice input now uses continuous recognition with silence-based turn submission, cancels speech when the microphone starts, and speaks voice-turn replies. Voice/text provenance and assistant response events are persisted for authenticated sessions.
 - The Discovery & Knowledge route now uses the shared ELDRAVEN room experience rather than the legacy standalone intelligence workspace.
 - Each ELDRAVEN room now receives its own atmospheric color field; the central presence has layered orbital geometry and a subtle idle breathing motion.
@@ -74,9 +75,9 @@ Last updated: 2027-01-02
 
 
 ## Latest verification state — 2027-01-02
-- Focused tests for TESSERA context packaging, offline memory matching, and ROVER bearer-token parsing were run in a local Node 22.16 environment using native TypeScript stripping: **7 passed, 0 failed**. A focused TypeScript check for those helper modules also passed. This is not a full project test or build.
+- Focused tests for TESSERA context packaging, offline memory matching, and ROVER bearer-token parsing were run in a local Node 22.16 environment using native TypeScript stripping: **9 passed, 0 failed**. A focused TypeScript check for those helper modules also passed. This is not a full project test or browser acceptance run.
 - GitHub Actions runs are failing before runner assignment: the job reports `runner_id: 0` and an empty step list. No actionable compiler/test log is exposed by the API. Full repository CI therefore remains unverified.
-- Cloudflare Workers Build `ebba706f-9de5-44f4-8c65-7e3366438ebc` completed successfully for source commit `da66668397788499a426f187f9de3f615dae3aa8`; OpenNext compilation, TypeScript validation, bundle generation, asset upload, and Wrangler deployment all completed. Worker version `3244dae2-b407-4c86-a346-6f7e02c8158d` (version 9) is assigned 100% traffic for the previous source commit. Newer room-atmosphere and orbital-presence changes are queued in build `0040498d-a416-4f8f-9b95-37a123fdbd47`; they are not yet deployed. Browser behavior remains unverified.
+- Cloudflare Workers Build `ebba706f-9de5-44f4-8c65-7e3366438ebc` completed successfully for source commit `da66668397788499a426f187f9de3f615dae3aa8`; OpenNext compilation, TypeScript validation, bundle generation, asset upload, and Wrangler deployment all completed. Cloudflare build `d10f70e9-d583-4ab8-aafe-a1152c88203e` succeeded for the latest ROVER-role source and deployed Worker version `8a21561c-858e-48e9-a3fc-85ff6842c2cd` (100% traffic). Build `0040498d-a416-4f8f-9b95-37a123fdbd47` also succeeded for the room-atmosphere source. Browser behavior remains unverified.
 - Real-browser visual, microphone, sign-in, cross-device, and performance acceptance tests have not been run.
 
 ## Honest definition of done
