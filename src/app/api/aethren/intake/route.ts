@@ -9,7 +9,43 @@ export async function POST(request: Request) {
   const parsed = IntakeInputSchema.safeParse(body);
   if (!parsed.success) return Response.json({ error: "Bring one thought at a time, up to 4,000 characters." }, { status: 400 });
 
-  const { plan, provider, inputTokens, outputTokens } = await generateIntake(parsed.data.text);
+  const recallUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const recallKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const recallToken = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  let recalledMemories: string[] = [];
+  let recallEmbedding: string | null = null;
+  if (recallUrl && recallKey && recallToken) {
+    try {
+      const recallClient = createClient(recallUrl, recallKey, {
+        global: { headers: { Authorization: `Bearer ${recallToken}` } },
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      });
+      const { data: recallAuth } = await recallClient.auth.getUser(recallToken);
+      if (recallAuth.user) {
+        recallEmbedding = await createGeminiEmbedding(parsed.data.text);
+        if (recallEmbedding) {
+          const { data } = await recallClient.rpc("match_eldraven_memories", {
+            query_embedding: recallEmbedding,
+            match_count: 8,
+            filter_user_id: recallAuth.user.id,
+          });
+          recalledMemories = (data || [])
+            .filter((row: { similarity?: number }) => (row.similarity ?? 0) >= 0.55)
+            .map((row: { content: string }) => row.content);
+        }
+        if (!recalledMemories.length) {
+          const { data } = await recallClient.from("memories").select("content")
+            .eq("user_id", recallAuth.user.id)
+            .order("occurred_at", { ascending: false }).limit(6);
+          recalledMemories = (data || []).map((row: { content: string }) => row.content);
+        }
+      }
+    } catch {
+      recalledMemories = [];
+      recallEmbedding = null;
+    }
+  }
+  const { plan, provider, inputTokens, outputTokens } = await generateIntake(parsed.data.text, recalledMemories);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const authorization = request.headers.get("Authorization") || "";
@@ -50,9 +86,9 @@ export async function POST(request: Request) {
         if (error) throw error;
         savedEdges = data || [];
       }
-      const embedding = await createGeminiEmbedding(parsed.data.text);
+      const memoryEmbedding = recallEmbedding || await createGeminiEmbedding(parsed.data.text);
       const memoryRow: Record<string, unknown> = { user_id: userId, source: parsed.data.channel, content: parsed.data.text, kind: "thought" };
-      if (embedding) memoryRow.embedding = embedding;
+      if (memoryEmbedding) memoryRow.embedding = memoryEmbedding;
       const { error: memoryError } = await supabase.from("memories").insert(memoryRow);
       if (memoryError) throw memoryError;
       await supabase.from("events").insert([
