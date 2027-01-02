@@ -94,11 +94,11 @@ export function EldravenEntry() {
     }
   }
 
-  async function submitIntake(text: string, token?: string, speak = false) {
+  async function submitIntake(text: string, token?: string, speak = false, channel: "text" | "voice" = "text") {
     const response = await fetch("/api/aethren/intake", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, channel }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "The thought could not be placed.");
@@ -147,7 +147,7 @@ export function EldravenEntry() {
     setDraft(""); setNotice(""); setBusy(true); setActivity("thinking");
     try {
       const session = supabase ? (await supabase.auth.getSession()).data.session : null;
-      await submitIntake(text.trim(), session?.access_token, true);
+      await submitIntake(text.trim(), session?.access_token, true, "voice");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "The voice connection was interrupted.");
       useRealityStore.getState().queueIntake(text.trim());
