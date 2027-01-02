@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { extractBearerToken } from "../../../../lib/rovers/auth";
 
 const inputSchema = z.object({ roverId: z.string().uuid() });
 const words = (value: string) => Array.from(new Set(value.toLowerCase().match(/[a-z0-9]{4,}/g) || []));
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const token = extractBearerToken(request.headers.get("Authorization"));
   if (!url || !key || !token) return Response.json({ error: "Sign in to authorize and run a ROVER." }, { status: 401 });
 
   const supabase = createClient(url, key, {
