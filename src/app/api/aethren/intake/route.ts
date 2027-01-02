@@ -51,12 +51,13 @@ export async function POST(request: Request) {
         savedEdges = data || [];
       }
       const embedding = await createGeminiEmbedding(parsed.data.text);
-      const memoryRow: Record<string, unknown> = { user_id: userId, source: "intake", content: parsed.data.text, kind: "thought" };
+      const memoryRow: Record<string, unknown> = { user_id: userId, source: parsed.data.channel, content: parsed.data.text, kind: "thought" };
       if (embedding) memoryRow.embedding = embedding;
       const { error: memoryError } = await supabase.from("memories").insert(memoryRow);
       if (memoryError) throw memoryError;
       await supabase.from("events").insert([
-        { user_id: userId, type: "thought.received", payload: { text: parsed.data.text } },
+        { user_id: userId, type: "thought.received", payload: { text: parsed.data.text, channel: parsed.data.channel } },
+        { user_id: userId, type: "assistant.responded", payload: { text: plan.reply, channel: parsed.data.channel } },
         ...savedEntities.map(entity => ({ user_id: userId, type: "entity.created", payload: { id: entity.id, label: entity.label, kind: entity.kind, salience: entity.salience } })),
         ...savedEdges.map(edge => ({ user_id: userId, type: "edge.created", payload: { id: edge.id, from_id: edge.from_id, to_id: edge.to_id, relation: edge.relation } })),
       ]);
