@@ -75,7 +75,7 @@ Last updated: 2027-01-02
 ## Latest verification state — 2027-01-02
 - Focused tests for TESSERA context packaging, offline memory matching, and ROVER bearer-token parsing were run in a local Node 22.16 environment using native TypeScript stripping: **7 passed, 0 failed**. A focused TypeScript check for those helper modules also passed. This is not a full project test or build.
 - GitHub Actions runs are failing before runner assignment: the job reports `runner_id: 0` and an empty step list. No actionable compiler/test log is exposed by the API. Full repository CI therefore remains unverified.
-- Cloudflare Worker Build `c6ae5517-f098-4d70-b17d-03edd304e32b` is queued with no build start time. The currently deployed Worker is still an older version; latest source changes are not yet live.
+- Cloudflare Workers Build `ebba706f-9de5-44f4-8c65-7e3366438ebc` completed successfully for source commit `da66668397788499a426f187f9de3f615dae3aa8`; OpenNext compilation, TypeScript validation, bundle generation, asset upload, and Wrangler deployment all completed. Worker version `3244dae2-b407-4c86-a346-6f7e02c8158d` (version 9) is assigned 100% traffic. The app is deployed, but browser behavior remains unverified.
 - Real-browser visual, microphone, sign-in, cross-device, and performance acceptance tests have not been run.
 
 ## Honest definition of done
