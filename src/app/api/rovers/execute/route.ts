@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { extractBearerToken } from "../../../../lib/rovers/auth";
+import { buildRoverSteps } from "../../../../lib/rovers/plan";
 
 const inputSchema = z.object({ roverId: z.string().uuid() });
 const words = (value: string) => Array.from(new Set(value.toLowerCase().match(/[a-z0-9]{4,}/g) || []));
@@ -54,17 +55,11 @@ export async function POST(request: Request) {
     }).filter(entity => entity.relevance > 0).sort((a, b) => b.relevance - a.relevance).slice(0, 8);
 
     const artifact = {
-      type: "bounded_execution_brief",
+      type: `bounded_${rover.role}_brief`,
       title: `Execution brief: ${rover.objective.slice(0, 90)}`,
       objective: rover.objective,
       scope: "In-reality planning and organization only. No external websites, accounts, messages, purchases, or irreversible actions were accessed.",
-      steps: [
-        { order: 1, action: "Clarify the desired outcome", detail: `Restate the success condition for: ${rover.objective}` },
-        { order: 2, action: "Gather relevant context", detail: matched.length ? `Review the ${matched.length} related items linked below.` : "No existing reality items matched the objective; this brief is based only on the task wording." },
-        { order: 3, action: "Identify dependencies and unknowns", detail: "Separate confirmed context from assumptions; resolve missing inputs before committing to external work." },
-        { order: 4, action: "Sequence the work", detail: "Complete the smallest verifiable action first, then proceed through dependent steps." },
-        { order: 5, action: "Verify the outcome", detail: "Check each deliverable against the original objective and record evidence before marking external work complete." }
-      ],
+      steps: buildRoverSteps(rover.role, rover.objective, matched.length),
       relatedRealityItems: matched.map(entity => ({ id: entity.id, kind: entity.kind, label: entity.label, summary: entity.summary, relevance: Number(entity.relevance.toFixed(3)) })),
       limitations: ["This built-in runner creates an actionable plan from the user's saved reality. It does not claim to perform external research or operate third-party services."],
       createdAt: new Date().toISOString()
