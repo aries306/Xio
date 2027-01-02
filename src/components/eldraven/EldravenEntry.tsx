@@ -209,6 +209,7 @@ export function EldravenEntry() {
     <header className="reality-header">
       <a className="reality-brand" href="/" aria-label="NOCTHARIS ELDRAVEN"><span className="brand-orbit"><i/></span><span><strong>NOCTHARIS</strong><small>ELDRAVEN</small></span></a>
       <div className="reality-signal"><i className={activity !== "idle" ? "signal-active" : ""}/><span>{activity === "thinking" ? "AETHREN IS CONNECTING THOUGHTS" : activity === "listening" ? "LISTENING" : "THE REALITY IS AWAKE"}</span></div>
+      <nav className="reality-nav" aria-label="Spaces within ELDRAVEN"><Link href="/now">REALITY</Link><Link href="/next">NEXT</Link><Link href="/projects">PROJECTS</Link><Link href="/memory">TESSERA</Link><Link href="/intelligence">DISCOVERY</Link><Link href="/agents">ROVERS</Link><Link href="/learning">LEARNING</Link><Link href="/effect">OUTCOMES</Link><Link href="/identity">IDENTITY</Link></nav>
       <div className="header-actions">
         <span className="render-readout">{rendererTier} · {drawCalls} CALLS</span>
         <button className="icon-action" onClick={() => setVoiceEnabled(value => !value)} aria-label={voiceEnabled ? "Mute voice" : "Enable voice"}>{voiceEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}</button>
@@ -237,7 +238,7 @@ export function EldravenEntry() {
       <div className="composer-caption"><span>{entities.length} {entities.length === 1 ? "THOUGHT" : "THOUGHTS"} IN YOUR REALITY</span><span>{busy ? "WEAVING CONNECTIONS" : listening ? "VOICE INPUT ACTIVE" : "YOUR WORDS SHAPE WHAT HAPPENS NEXT"}</span></div>
     </section>
 
-    <footer className="reality-footer"><span>NOT A PLACE TO VISIT. A REALITY TO ENTER.</span><span>VEA · YOUR CONVERSATIONAL PRESENCE</span></footer>
+    <footer className="reality-footer"><span>NOT A PLACE TO VISIT. A REALITY TO ENTER.</span><span>{presenceName.toUpperCase()} · YOUR CONVERSATIONAL PRESENCE</span></footer>
 
     {introOpen && <div className="arrival-intro" role="dialog" aria-modal="true" aria-label="ELDRAVEN arrival"><div className="intro-star"/><div className="intro-copy"><span className="arrival-kicker">NOCTHARIS / ELDRAVEN</span><h2>{introLine}</h2>{!introStarted ? <button onClick={() => { setIntroStarted(true); const lines = ["There you are!!", "You are finally here!", "I’ve been waiting for you to arrive.", "Welcome.", "What’s on your mind?", "Let’s see… what could it become?"]; const pauses = [0, 3300, 6900, 11600, 15700, 20500]; lines.forEach((line, index) => { const timer = window.setTimeout(() => { setIntroLine(line); if (window.speechSynthesis) { const utterance = new SpeechSynthesisUtterance(line); utterance.rate = index < 3 ? 0.88 : 0.94; utterance.pitch = 1.02; window.speechSynthesis.speak(utterance); } }, pauses[index]); introTimersRef.current.push(timer); }); const finish = window.setTimeout(() => { setIntroOpen(false); try { localStorage.setItem("eldraven-arrival-complete", "1"); } catch {} }, 26000); introTimersRef.current.push(finish); }}>ENTER ELDRAVEN <ArrowUpRight size={16}/></button> : <p>The reality is taking shape around you.</p>}<button className="intro-skip" onClick={() => { introTimersRef.current.forEach(window.clearTimeout); window.speechSynthesis?.cancel(); setIntroOpen(false); try { localStorage.setItem("eldraven-arrival-complete", "1"); } catch {} }}>SKIP ARRIVAL</button></div></div>}
 
