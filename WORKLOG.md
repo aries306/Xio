@@ -33,7 +33,7 @@ Last updated: 2027-01-02
 **Code:** partial, not browser-verified.
 - Browser speech recognition continuous mode with silence-based submission.
 - Browser speech synthesis reads the response and cancels when listening begins.
-- Still missing: Gemini Live native audio, true full-duplex/barge-in behavior, session continuity and durable voice-turn transcript rows.
+- Browser voice now uses continuous recognition with a 1.35-second silence boundary, auto-submits a turn, speaks the reply, and cancels speech when the microphone starts. Authenticated turns persist voice/text provenance and assistant response events. Still missing: Gemini Live native audio, true full-duplex/barge-in behavior, and browser verification.
 - Voice is browser-dependent and requires microphone permission.
 
 ## Phase 4 — event-causal HINTERLAND / knowledge graph
@@ -47,7 +47,7 @@ Last updated: 2027-01-02
 - Thought intake writes user-owned memory rows.
 - Optional Gemini embedding generation targets 768 dimensions; SQL RPC supports authenticated vector similarity search.
 - Memory room can list and permanently delete records.
-- Semantic recall is not yet wired into AETHREN conversational responses; no 30-memory retrieval acceptance test has been run.
+- Semantic recall is now wired into AETHREN intake through pgvector when embeddings are available, with recent-memory fallback and cautious lexical matching in the offline lane. Still missing: the 30-memory retrieval acceptance test and proof that recall is relevant across real user sessions.
 
 ## Phase 6 — ROVERS
 **Code:** bounded in-reality planning runner implemented; not autonomous external execution.
@@ -61,7 +61,7 @@ Last updated: 2027-01-02
 - Rooms share the same starfield/3D reality and live entity/edge state.
 - Main entry now subscribes to Supabase Realtime changes for entities, edges, memories, ROVERS, and profiles; rooms subscribe to memories, ROVERS, events, and entities.
 - Voice input now cancels ongoing speech synthesis when listening begins, improving interruption behavior.
-- Still missing: profiles/preferences editing and persistence, shared camera position, and measured under-three-second sync across two real devices.
+- Added an Identity & Presence room with persisted presence name and motion tier; main entry and rooms restore these settings. Still missing: broader preference editing, shared camera position, and measured under-three-second sync across two real devices.
 
 ## Deployment and cost
 - Separate Worker: `noctharis-eldraven-runtime`.
@@ -70,6 +70,13 @@ Last updated: 2027-01-02
 - Realtime synchronization, speech interruption, and the bounded ROVER execution artifact are committed after that deployment. The newest source (including the ROVER runner and OpenNext runtime correction) still requires a fresh build/deployment and real-browser verification.
 - Supabase organization is Free. No paid resource was provisioned. Optional AI providers require free-tier API keys supplied by the owner; no paid key has been added.
 - The old Pages project remains untouched.
+
+
+## Latest verification state — 2027-01-02
+- Focused tests for TESSERA context packaging, offline memory matching, and ROVER bearer-token parsing were run in a local Node 22.16 environment using native TypeScript stripping: **7 passed, 0 failed**. A focused TypeScript check for those helper modules also passed. This is not a full project test or build.
+- GitHub Actions runs are failing before runner assignment: the job reports `runner_id: 0` and an empty step list. No actionable compiler/test log is exposed by the API. Full repository CI therefore remains unverified.
+- Cloudflare Worker Build `c6ae5517-f098-4d70-b17d-03edd304e32b` is queued with no build start time. The currently deployed Worker is still an older version; latest source changes are not yet live.
+- Real-browser visual, microphone, sign-in, cross-device, and performance acceptance tests have not been run.
 
 ## Honest definition of done
 A successful deployment is not proof of a working feature. Each phase remains incomplete until its acceptance test is run in a real browser and the user can observe it. Do not claim native real-time voice, autonomous ROVERS, semantic recall in chat, or cross-device guarantees until those are implemented and tested.
