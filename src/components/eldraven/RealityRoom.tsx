@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, ArrowUpRight, BrainCircuit, Compass, FolderKanban, GitBranch, Orbit, Radio, Sparkles, Trash2, WandSparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BrainCircuit, Compass, FolderKanban, GitBranch, Orbit, Radio, Sparkles, Trash2, UserRound, WandSparkles } from "lucide-react";
 import { EldravenWorld } from "./EldravenWorld";
 import { getSupabaseBrowserClient } from "../../lib/supabase/browser";
 import { useRealityStore } from "../../lib/eldraven/store";
 import styles from "./RealityRoom.module.css";
 
-type RoomKey = "now" | "next" | "projects" | "memory" | "intelligence" | "agents" | "learning" | "effect";
+type RoomKey = "now" | "next" | "projects" | "memory" | "intelligence" | "agents" | "learning" | "effect" | "identity";
 type Row = Record<string, any>;
 const rooms: { key: RoomKey; label: string; icon: typeof Orbit; href: string }[] = [
   { key: "now", label: "The living reality", icon: Orbit, href: "/now" },
@@ -20,6 +20,7 @@ const rooms: { key: RoomKey; label: string; icon: typeof Orbit; href: string }[]
   { key: "agents", label: "ROVERS", icon: Radio, href: "/agents" },
   { key: "learning", label: "Learning", icon: Sparkles, href: "/learning" },
   { key: "effect", label: "Outcomes", icon: WandSparkles, href: "/effect" },
+  { key: "identity", label: "Identity & presence", icon: UserRound, href: "/identity" },
 ];
 const copy: Record<RoomKey, { overline: string; title: string; description: string }> = {
   now: { overline: "ELDRAVEN / PRESENT MOMENT", title: "What is alive right now?", description: "The current shape of your thoughts, their connections, and what may deserve your attention." },
@@ -30,6 +31,7 @@ const copy: Record<RoomKey, { overline: string; title: string; description: stri
   agents: { overline: "ROVERS / SPECIALIZED WORK", title: "Work that stays accountable.", description: "Run bounded planning tasks against your living reality. External actions remain outside scope until a verified capability is connected." },
   learning: { overline: "ELDRAVEN / LEARNING", title: "What is becoming knowledge?", description: "Review the ideas and memories worth keeping. Nothing is silently promoted to a permanent truth." },
   effect: { overline: "ELDRAVEN / OUTCOMES", title: "What actually changed?", description: "A trace of events recorded by the reality. Missing evidence stays missing; outcomes are never invented." },
+  identity: { overline: "ELDRAVEN / PERSONAL IDENTITY", title: "Make this presence your own.", description: "Choose how your conversational presence is addressed and how the reality moves on your devices." },
 };
 
 export function RealityRoom({ room }: { room: RoomKey }) {
@@ -44,20 +46,24 @@ export function RealityRoom({ room }: { room: RoomKey }) {
   const [message, setMessage] = useState("");
   const [task, setTask] = useState("");
   const [memoryDraft, setMemoryDraft] = useState("");
+  const [presenceName, setPresenceName] = useState("VEA");
+  const [motionLevel, setMotionLevel] = useState<"full" | "reduced" | "static">("full");
 
   async function refresh() {
     if (!supabase) return;
     const session = await supabase.auth.getSession();
     setEmail(session.data.session?.user.email || null);
     if (!session.data.session) return;
-    const [m, r, e] = await Promise.all([
+    const [m, r, e, p] = await Promise.all([
       supabase.from("memories").select("id,source,content,kind,occurred_at").order("occurred_at", { ascending: false }).limit(100),
       supabase.from("rovers").select("id,role,objective,status,result,created_at").order("created_at", { ascending: false }).limit(50),
       supabase.from("events").select("id,type,payload,created_at").order("created_at", { ascending: false }).limit(60),
+      supabase.from("profiles").select("presence_name,motion_level").eq("user_id", session.data.session.user.id).maybeSingle(),
     ]);
     if (m.data) setMemories(m.data);
     if (r.data) setRovers(r.data);
     if (e.data) setEvents(e.data);
+    if (p.data) { setPresenceName(p.data.presence_name || "VEA"); setMotionLevel(p.data.motion_level || "full"); }
     if (m.error || r.error || e.error) setMessage("Some cloud records could not be loaded. Local reality remains available.");
   }
   useEffect(() => {
@@ -68,6 +74,7 @@ export function RealityRoom({ room }: { room: RoomKey }) {
       .on("postgres_changes", { event: "*", schema: "public", table: "rovers" }, () => { void refresh(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "events" }, () => { void refresh(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "entities" }, () => { void refresh(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => { void refresh(); })
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [supabase]);
@@ -94,6 +101,18 @@ export function RealityRoom({ room }: { room: RoomKey }) {
     const { error } = await supabase.from("memories").delete().eq("id", id);
     setMessage(error ? "The memory could not be deleted." : "Memory deleted.");
     await refresh();
+  }
+
+  async function saveIdentity(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    const { data: session } = await supabase.auth.getSession();
+    if (!session.session) { setMessage("Sign in to save identity across devices."); return; }
+    setBusy(true);
+    const { error } = await supabase.from("profiles").upsert({ user_id: session.session.user.id, presence_name: presenceName.trim() || "VEA", motion_level: motionLevel }, { onConflict: "user_id" });
+    if (!error) useRealityStore.getState().setRenderer(0, motionLevel.toUpperCase() as "FULL" | "REDUCED" | "STATIC");
+    setMessage(error ? "Identity settings could not be saved." : "Your presence identity and motion preference have been saved.");
+    setBusy(false);
   }
 
   async function proposeRover(event: FormEvent) {
@@ -150,11 +169,13 @@ export function RealityRoom({ room }: { room: RoomKey }) {
 
       {room === "memory" && <form className={styles.form} onSubmit={addMemory}><input value={memoryDraft} onChange={e => setMemoryDraft(e.target.value)} placeholder="A thought worth keeping…" maxLength={4000}/><button disabled={busy || !memoryDraft.trim()}><ArrowUpRight size={17}/></button></form>}
       {room === "agents" && <form className={styles.form} onSubmit={proposeRover}><input value={task} onChange={e => setTask(e.target.value)} placeholder="Describe one bounded planning task for a ROVER…" maxLength={2000}/><button disabled={busy || !task.trim()}><ArrowUpRight size={17}/></button></form>}
+      {room === "identity" && <form className={styles.form} onSubmit={saveIdentity}><input value={presenceName} onChange={e => setPresenceName(e.target.value)} placeholder="Presence name" maxLength={40} aria-label="Presence name"/><select value={motionLevel} onChange={e => setMotionLevel(e.target.value as "full" | "reduced" | "static")} aria-label="Motion level"><option value="full">Full motion</option><option value="reduced">Reduced motion</option><option value="static">Static, interactive fallback</option></select><button disabled={busy || !presenceName.trim()}><ArrowUpRight size={17}/></button></form>}
 
       <div className={styles.records}>
         {room === "memory" ? memories.length ? memories.map(m => <article key={m.id} className={styles.record}><div><span className={styles.recordType}>{m.kind} / {m.source}</span><p>{m.content}</p><small>{new Date(m.occurred_at).toLocaleString()}</small></div><button className={styles.delete} onClick={() => void removeMemory(m.id)} aria-label="Delete memory"><Trash2 size={15}/></button></article>) : <Empty text={email ? "No cloud memories have been recorded yet." : "Sign in to inspect cloud memories. Device thoughts remain on the main reality."}/> : null}
         {room === "agents" ? rovers.length ? rovers.map(r => <article key={r.id} className={styles.record}><div><span className={styles.recordType}>ROVER / {r.status.toUpperCase()}</span><p>{r.objective}</p>{r.result?.artifact && <div className={styles.roverArtifact}><strong>{r.result.artifact.title}</strong><ol>{r.result.artifact.steps?.map((step: Row) => <li key={step.order}><b>{step.action}</b><span>{step.detail}</span></li>)}</ol><small>{r.result.artifact.scope}</small></div>}{r.result?.reason && <small>{r.result.reason}</small>}</div>{(r.status === "proposed" || r.status === "authorized") && <button className={styles.smallAction} disabled={busy} onClick={() => void runRover(r.id)}>AUTHORIZE &amp; RUN</button>}</article>) : <Empty text={email ? "No ROVER tasks yet. Propose a bounded objective above." : "Sign in to create durable ROVER tasks."}/> : null}
         {room === "effect" ? events.length ? events.map(e => <article key={e.id} className={styles.record}><div><span className={styles.recordType}>{e.type}</span><p>{JSON.stringify(e.payload)}</p><small>{new Date(e.created_at).toLocaleString()}</small></div></article>) : <Empty text="No recorded events yet. As thoughts are entered and connections are created, their trace appears here."/> : null}
+      {room === "identity" && <div className={styles.connections}><h2>Presence identity</h2><p>The presence is the voice and recognizable companion you meet. AETHREN remains the intelligence beneath it.</p><p>Current presence: <strong>{presenceName || "VEA"}</strong></p><p>Motion mode: <strong>{motionLevel}</strong></p></div>}
         {["now","next","projects","intelligence","learning"].includes(room) ? entities.length ? entities.map(e => <article key={e.id} className={styles.record}><div><span className={styles.recordType}>{e.kind.toUpperCase()} / SALIENCE {Math.round(e.salience * 100)}%</span><p>{e.label}</p><small>{e.summary}</small></div></article>) : <Empty text="This space is quiet. Bring a thought into ELDRAVEN and it will take form here."/> : null}
       </div>
       {room === "intelligence" && localEdges.length > 0 && <section className={styles.connections}><h2>Connections grounded in your words</h2>{localEdges.map(edge => <p key={edge.id}>{entities.find(e => e.id === edge.from_id)?.label || "A thought"} <span>→ {edge.relation} →</span> {entities.find(e => e.id === edge.to_id)?.label || "an outcome"} <small>{edge.evidence}</small></p>)}</section>}
