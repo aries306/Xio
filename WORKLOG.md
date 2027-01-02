@@ -1,6 +1,15 @@
 # ELDRAVEN work log
 
-Last updated: 2026-12-27
+Last updated: 2027-01-02
+
+## Latest source changes — 2027-01-02
+**Committed to `phase1-eldraven-foundation`; not yet deployed or browser-verified.**
+- Restored explicit `test` and `typecheck` package scripts for the repository CI workflow; Node 24 test execution uses native TypeScript stripping.
+- Added tested bearer-token parsing for ROVER execution and corrected the route to use it.
+- HINTERLAND now draws persisted entity relationships and caps visible entities/edges to stay within the intended desktop/mobile draw-call budget; reduced renderer tier also lowers motion.
+- Browser voice input now uses continuous recognition with silence-based turn submission, cancels speech when the microphone starts, and speaks voice-turn replies. Voice/text provenance and assistant response events are persisted for authenticated sessions.
+- The Discovery & Knowledge route now uses the shared ELDRAVEN room experience rather than the legacy standalone intelligence workspace.
+- These source changes still need a successful build, a fresh Worker deployment, CI evidence, and real-browser acceptance. They are not marked complete.
 
 ## Phase 1 — foundation and intake-to-world spine
 **Code:** implemented. **Deployment:** foundation build `92a64f10-7857-495b-8870-2f3f09f88faf` completed successfully on 2026-12-27 and deployed to the Worker URL below. **User acceptance:** not observed.
