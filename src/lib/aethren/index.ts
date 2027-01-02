@@ -51,7 +51,7 @@ export async function generateIntake(text: string, memories: string[] = []): Pro
   for (const provider of providers) {
     try { return await provider(); } catch { /* fall through to the next free provider */ }
   }
-  return { plan: offlineIntake(text), provider: "offline", inputTokens: 0, outputTokens: 0 };
+  return { plan: offlineIntake(text, memories), provider: "offline", inputTokens: 0, outputTokens: 0 };
 }
 
 
