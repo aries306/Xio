@@ -94,7 +94,7 @@ export function EldravenEntry() {
     }
   }
 
-  async function submitIntake(text: string, token?: string) {
+  async function submitIntake(text: string, token?: string, speak = false) {
     const response = await fetch("/api/aethren/intake", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -104,7 +104,14 @@ export function EldravenEntry() {
     if (!response.ok) throw new Error(data.error || "The thought could not be placed.");
     addIntake(data.entities || [], data.edges || []);
     if (data.persistence !== "supabase") useRealityStore.getState().queueIntake(text);
-    setReply(data.reply || "A new thought has entered the reality.");
+    const responseText = data.reply || "A new thought has entered the reality.";
+    setReply(responseText);
+    if (speak && voiceEnabled && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(responseText);
+      utterance.rate = 0.96; utterance.pitch = 1.02;
+      window.speechSynthesis.speak(utterance);
+    }
     setActivity("discovery");
     window.setTimeout(() => setActivity("idle"), 1800);
     return data;
@@ -133,10 +140,14 @@ export function EldravenEntry() {
 
   async function sendVoiceThought(text: string) {
     if (!text.trim() || busy) return;
+    if (voiceTimerRef.current !== null) window.clearTimeout(voiceTimerRef.current);
+    voiceTimerRef.current = null;
+    recognitionRef.current?.stop();
+    setListening(false);
     setDraft(""); setNotice(""); setBusy(true); setActivity("thinking");
     try {
       const session = supabase ? (await supabase.auth.getSession()).data.session : null;
-      await submitIntake(text.trim(), session?.access_token);
+      await submitIntake(text.trim(), session?.access_token, true);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "The voice connection was interrupted.");
       useRealityStore.getState().queueIntake(text.trim());
@@ -144,7 +155,11 @@ export function EldravenEntry() {
   }
 
   function toggleListening() {
-    if (listening) { recognitionRef.current?.stop(); setListening(false); return; }
+    if (listening) {
+      if (voiceTimerRef.current !== null) window.clearTimeout(voiceTimerRef.current);
+      voiceTimerRef.current = null;
+      recognitionRef.current?.stop(); setListening(false); return;
+    }
     const speechWindow = window as SpeechWindow;
     const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!Recognition) { setNotice("Voice input is not supported in this browser. You can still bring a thought by typing."); return; }
@@ -152,12 +167,24 @@ export function EldravenEntry() {
     const recognition = new Recognition();
     recognition.lang = navigator.language || "en-US";
     recognition.interimResults = true;
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.onresult = event => {
-      const transcript = Array.from(event.results as ArrayLike<any>).map(result => result[0].transcript).join(" ");
+      const transcript = Array.from(event.results as ArrayLike<any>).map(result => result[0].transcript).join(" ").trim();
       setDraft(transcript);
+      if (voiceTimerRef.current !== null) window.clearTimeout(voiceTimerRef.current);
+      voiceTimerRef.current = window.setTimeout(() => {
+        voiceTimerRef.current = null;
+        recognition.stop();
+        setListening(false);
+        void sendVoiceThought(transcript);
+      }, 1350);
     };
-    recognition.onerror = () => { setListening(false); setNotice("Microphone access was interrupted. Check your browser permission and try again."); };
+    recognition.onerror = () => {
+      if (voiceTimerRef.current !== null) window.clearTimeout(voiceTimerRef.current);
+      voiceTimerRef.current = null;
+      setListening(false);
+      setNotice("Microphone access was interrupted. Check your browser permission and try again.");
+    };
     recognition.onend = () => setListening(false);
     recognitionRef.current = recognition;
     try { recognition.start(); setListening(true); setActivity("listening"); } catch { setNotice("The microphone could not start."); }
