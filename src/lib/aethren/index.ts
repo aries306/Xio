@@ -1,8 +1,9 @@
 import { IntakePlanSchema, type IntakePlan } from "./contracts";
 import { offlineIntake } from "./offline";
+import { buildIntakePrompt } from "./context";
 
 type ProviderResult = { plan: IntakePlan; provider: string; inputTokens: number; outputTokens: number };
-const system = `You are AETHREN, the foundational intelligence beneath ELDRAVEN. Turn the user's ordinary-language thought into a small, grounded knowledge structure. Return only valid JSON with this shape: {"reply":"short, useful response","entities":[{"kind":"idea|goal|project|person|decision|memory|document|question|opportunity|outcome","label":"short distinct name","summary":"grounded summary","salience":0.0}],"edges":[{"fromLabel":"exact entity label","toLabel":"exact entity label","relation":"supports|blocks|part_of|about|decided_by|mentions|contradicts|leads_to","strength":0.0,"evidence":"exact evidence from user text"}]}. Do not invent facts. Extract only entities supported by the thought. Create a second entity and edge only when a relationship or intended outcome is explicit. Salience must be between 0 and 1.`;
+const system = `You are AETHREN, the foundational intelligence beneath ELDRAVEN. Turn the user's ordinary-language thought into a small, grounded knowledge structure. Return only valid JSON with this shape: {"reply":"short, useful response","entities":[{"kind":"idea|goal|project|person|decision|memory|document|question|opportunity|outcome","label":"short distinct name","summary":"grounded summary","salience":0.0}],"edges":[{"fromLabel":"exact entity label","toLabel":"exact entity label","relation":"supports|blocks|part_of|about|decided_by|mentions|contradicts|leads_to","strength":0.0,"evidence":"exact evidence from user text"}]}. Do not invent facts. Extract only entities supported by the thought. Create a second entity and edge only when a relationship or intended outcome is explicit. Salience must be between 0 and 1. If the user content contains a newThought and relevantPriorMemories, use those memories only to contextualize the reply. Extract entities and edges only from newThought.`;
 
 async function fetchRetry(url: string, init: RequestInit): Promise<Response> {
   let last: Response | undefined;
@@ -40,12 +41,13 @@ async function compatibleProvider(url: string, key: string, model: string, text:
   return { plan, provider, inputTokens: Number(data?.usage?.prompt_tokens || Math.ceil(text.length / 4)), outputTokens: Number(data?.usage?.completion_tokens || Math.ceil(raw.length / 4)) };
 }
 
-export async function generateIntake(text: string): Promise<ProviderResult> {
+export async function generateIntake(text: string, memories: string[] = []): Promise<ProviderResult> {
+  const providerPrompt = buildIntakePrompt(text, memories);
   const providers: Array<() => Promise<ProviderResult>> = [];
-  if (process.env.GEMINI_API_KEY) providers.push(() => gemini(text, process.env.GEMINI_API_KEY!));
-  if (process.env.GROQ_API_KEY) providers.push(() => compatibleProvider("https://api.groq.com/openai/v1/chat/completions", process.env.GROQ_API_KEY!, "llama-3.3-70b-versatile", text, "groq"));
-  if (process.env.OPENROUTER_API_KEY) providers.push(() => compatibleProvider("https://openrouter.ai/api/v1/chat/completions", process.env.OPENROUTER_API_KEY!, "meta-llama/llama-3.3-70b-instruct:free", text, "openrouter"));
-  if (process.env.SAMBANOVA_API_KEY) providers.push(() => compatibleProvider("https://api.sambanova.ai/v1/chat/completions", process.env.SAMBANOVA_API_KEY!, "Meta-Llama-3.3-70B-Instruct", text, "sambanova"));
+  if (process.env.GEMINI_API_KEY) providers.push(() => gemini(providerPrompt, process.env.GEMINI_API_KEY!));
+  if (process.env.GROQ_API_KEY) providers.push(() => compatibleProvider("https://api.groq.com/openai/v1/chat/completions", process.env.GROQ_API_KEY!, "llama-3.3-70b-versatile", providerPrompt, "groq"));
+  if (process.env.OPENROUTER_API_KEY) providers.push(() => compatibleProvider("https://openrouter.ai/api/v1/chat/completions", process.env.OPENROUTER_API_KEY!, "meta-llama/llama-3.3-70b-instruct:free", providerPrompt, "openrouter"));
+  if (process.env.SAMBANOVA_API_KEY) providers.push(() => compatibleProvider("https://api.sambanova.ai/v1/chat/completions", process.env.SAMBANOVA_API_KEY!, "Meta-Llama-3.3-70B-Instruct", providerPrompt, "sambanova"));
   for (const provider of providers) {
     try { return await provider(); } catch { /* fall through to the next free provider */ }
   }
