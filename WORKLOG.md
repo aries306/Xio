@@ -9,6 +9,7 @@ Last updated: 2027-01-02
 - HINTERLAND now draws persisted entity relationships and caps visible entities/edges to stay within the intended desktop/mobile draw-call budget; reduced renderer tier also lowers motion.
 - Browser voice input now uses continuous recognition with silence-based turn submission, cancels speech when the microphone starts, and speaks voice-turn replies. Voice/text provenance and assistant response events are persisted for authenticated sessions.
 - The Discovery & Knowledge route now uses the shared ELDRAVEN room experience rather than the legacy standalone intelligence workspace.
+- Each ELDRAVEN room now receives its own atmospheric color field; the central presence has layered orbital geometry and a subtle idle breathing motion.
 - AETHREN now receives relevant TESSERA memories through pgvector similarity when embeddings are available, with a recent-memory fallback; the deterministic offline lane can surface only cautious lexical matches as possible connections.
 - Added an Identity & Presence room with persistent presence-name and motion preferences; the central reality restores those preferences on sign-in. The main entry now exposes all spaces through its navigation.
 - These source changes still need a successful build, a fresh Worker deployment, CI evidence, and real-browser acceptance. They are not marked complete.
@@ -75,7 +76,7 @@ Last updated: 2027-01-02
 ## Latest verification state — 2027-01-02
 - Focused tests for TESSERA context packaging, offline memory matching, and ROVER bearer-token parsing were run in a local Node 22.16 environment using native TypeScript stripping: **7 passed, 0 failed**. A focused TypeScript check for those helper modules also passed. This is not a full project test or build.
 - GitHub Actions runs are failing before runner assignment: the job reports `runner_id: 0` and an empty step list. No actionable compiler/test log is exposed by the API. Full repository CI therefore remains unverified.
-- Cloudflare Workers Build `ebba706f-9de5-44f4-8c65-7e3366438ebc` completed successfully for source commit `da66668397788499a426f187f9de3f615dae3aa8`; OpenNext compilation, TypeScript validation, bundle generation, asset upload, and Wrangler deployment all completed. Worker version `3244dae2-b407-4c86-a346-6f7e02c8158d` (version 9) is assigned 100% traffic. The app is deployed, but browser behavior remains unverified.
+- Cloudflare Workers Build `ebba706f-9de5-44f4-8c65-7e3366438ebc` completed successfully for source commit `da66668397788499a426f187f9de3f615dae3aa8`; OpenNext compilation, TypeScript validation, bundle generation, asset upload, and Wrangler deployment all completed. Worker version `3244dae2-b407-4c86-a346-6f7e02c8158d` (version 9) is assigned 100% traffic for the previous source commit. Newer room-atmosphere and orbital-presence changes are queued in build `0040498d-a416-4f8f-9b95-37a123fdbd47`; they are not yet deployed. Browser behavior remains unverified.
 - Real-browser visual, microphone, sign-in, cross-device, and performance acceptance tests have not been run.
 
 ## Honest definition of done
